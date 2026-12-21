@@ -2,7 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 function oneLine(value) {
-  return String(value).replace(/\s*\n\s*/g, " | ");
+  return String(value)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(" | ");
 }
 
 export function createLogger({ file = "runs/night-shift.log", echo = true } = {}) {

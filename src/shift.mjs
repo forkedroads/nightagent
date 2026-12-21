@@ -23,7 +23,7 @@ import { renderVideo } from "./video/hyperframes.mjs";
 const SHIFT_STATE_RUN_ID = "night-shift-state";
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function createDefaultDeps({ config, logger, env = process.env, cwd = process.cwd() }) {
+export function createDefaultDeps({ config, logger, env = process.env, cwd = process.cwd() }) {
   const github = createGitHubClient({
     token: config.secrets.githubToken,
     repo: config.targetRepo,
@@ -518,6 +518,9 @@ const USAGE = [
   "Usage:",
   "  node src/shift.mjs run-once --type pr|issue --number <N> [--run-id <id>]",
   "  node src/shift.mjs night-shift [--tick]",
+  "  node src/shift.mjs omega-night-shift --tick [--date YYYY-MM-DD] [--checkpoint <file>]",
+  "  node src/shift.mjs omega-issue --number <N> [--checkpoint <file>]",
+  "  node src/shift.mjs omega-resume --checkpoint <file>",
   "  node src/shift.mjs morning-briefing [--date YYYY-MM-DD]",
   "  node src/shift.mjs resume <run-id>",
 ].join("\n");
@@ -565,6 +568,56 @@ export async function main(argv = process.argv.slice(2), { env = process.env, cw
       await runNightShiftLoop({ config, logger });
     }
     return 0;
+  }
+
+  if (command === "omega-night-shift") {
+    const { runOmegaNightShift } = await import("./omega/night-shift-team.mjs");
+    const result = await runOmegaNightShift({
+      config,
+      logger,
+      mode: "tick",
+      date: flags.date,
+      checkpointFile: flags.checkpoint,
+      resume: Boolean(flags.resume),
+    });
+    if (config.generateReport && result.status === "succeeded" && !flags.resume) {
+      await runMorningBriefing({ config, logger, date: result.workflowInput?.date, now: () => new Date() });
+    }
+    return result.status === "succeeded" ? 0 : 1;
+  }
+
+  if (command === "omega-issue") {
+    const number = Number(flags.number ?? positional[0]);
+    if (!Number.isInteger(number) || number <= 0) {
+      console.error(USAGE);
+      return 1;
+    }
+    const { runOmegaNightShift } = await import("./omega/night-shift-team.mjs");
+    const result = await runOmegaNightShift({
+      config,
+      logger,
+      mode: "issue",
+      issueNumber: number,
+      drill: Boolean(flags.drill),
+      checkpointFile: flags.checkpoint,
+    });
+    return result.status === "succeeded" ? 0 : 1;
+  }
+
+  if (command === "omega-resume") {
+    const checkpointFile = flags.checkpoint;
+    if (!checkpointFile) {
+      console.error(USAGE);
+      return 1;
+    }
+    const { runOmegaNightShift } = await import("./omega/night-shift-team.mjs");
+    const result = await runOmegaNightShift({
+      config,
+      logger,
+      checkpointFile,
+      resume: true,
+    });
+    return result.status === "succeeded" ? 0 : 1;
   }
 
   if (command === "morning-briefing") {

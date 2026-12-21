@@ -12,4 +12,5 @@ coverage/
 # local runtime artifacts
 *.mp4
 checkpoints/*.json
-runs/*.log
+runs/*.marker
+runs/*.tmp

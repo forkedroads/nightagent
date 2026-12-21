@@ -1,6 +1,24 @@
 import { spawn } from "node:child_process";
 
 const DEFAULT_MAX_BUFFER = 4 * 1024 * 1024;
+const ALLOWED_BINARIES = new Set(["node", "npm", "npx", "omega", "opencode", "tirion", "ffmpeg", "ffprobe", "git", "pytest"]);
+
+function safeBinary(bin) {
+  const value = String(bin ?? "").trim();
+  if (!value || value.includes("\0")) throw new Error("Command binary is invalid.");
+  const base = value.split("/").pop().split("\\").pop();
+  if (!ALLOWED_BINARIES.has(base)) throw new Error(`Command binary '${base}' is not allowed.`);
+  return value;
+}
+
+function safeArgs(args) {
+  if (!Array.isArray(args)) throw new Error("Command arguments must be an array.");
+  return args.map((arg) => {
+    const value = String(arg ?? "");
+    if (value.includes("\0")) throw new Error("Command argument contains a NUL byte.");
+    return value;
+  });
+}
 
 function appendCapped(current, chunk, maxBuffer) {
   const next = current + chunk;
@@ -22,7 +40,9 @@ export function runCommand(
   return new Promise((resolve, reject) => {
     let child;
     try {
-      child = spawnImpl(bin, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+      const binary = safeBinary(bin);
+      const safeArgumentList = safeArgs(args);
+      child = spawnImpl(binary, safeArgumentList, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
     } catch (err) {
       reject(err);
       return;

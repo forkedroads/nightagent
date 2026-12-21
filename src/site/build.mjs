@@ -464,7 +464,9 @@ export async function buildSite({
       if (match) reportMap.set(match[1], fsImpl.readFileSync(path.join(reportsDir, name), "utf8"));
     }
   }
-  const allDates = [...new Set([...activityByDate.keys(), ...logMap.keys(), ...reportMap.keys()])].sort().reverse();
+  const allDates = [...new Set([...activityByDate.keys(), ...logMap.keys(), ...reportMap.keys()])].sort((a, b) =>
+    b.localeCompare(a),
+  );
   const days = allDates.map((date) => ({
     date,
     entries: activityByDate.get(date)?.entries || [],

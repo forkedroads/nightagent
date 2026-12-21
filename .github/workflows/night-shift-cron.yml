@@ -69,7 +69,7 @@ jobs:
           MAX_FIXES_PER_SHIFT: "2"
           GENERATE_REPORT: ${{ github.event.inputs.generate_report || 'false' }}
         run: |
-          node src/shift.mjs night-shift --tick
+          node src/shift.mjs omega-night-shift --tick
 
       - name: Generate daily morning briefing for previous day (01:00 UTC)
         if: github.event_name == 'schedule' && github.event.schedule == '0 1 * * *'

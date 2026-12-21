@@ -33,6 +33,21 @@ function findMatching(text, start) {
   return -1;
 }
 
+function extractFence(text) {
+  const start = text.indexOf("```");
+  if (start === -1) return null;
+  let pos = start + 3;
+  if (text.slice(pos, pos + 4).toLowerCase() === "json") pos += 4;
+  while (pos < text.length && isWhitespace(text[pos])) pos += 1;
+  const end = text.indexOf("```", pos);
+  if (end === -1) return null;
+  return text.slice(pos, end);
+}
+
+function isWhitespace(ch) {
+  return ch === " " || ch === "\n" || ch === "\r" || ch === "\t";
+}
+
 export function extractJson(text) {
   if (typeof text !== "string") throw new Error("Expected string output to parse as JSON.");
   const trimmed = text.trim();
@@ -41,9 +56,9 @@ export function extractJson(text) {
   const direct = tryParse(trimmed);
   if (direct.ok) return direct.value;
 
-  const fence = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fence) {
-    const fenced = tryParse(fence[1].trim());
+  const fencedText = extractFence(trimmed);
+  if (fencedText !== null) {
+    const fenced = tryParse(fencedText.trim());
     if (fenced.ok) return fenced.value;
   }
 

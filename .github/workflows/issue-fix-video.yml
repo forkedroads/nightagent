@@ -67,7 +67,7 @@ jobs:
           SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
           ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.number }}
         run: |
-          node src/shift.mjs run-once --type issue --number "$ISSUE_NUMBER"
+          node src/shift.mjs omega-issue --number "$ISSUE_NUMBER"
 
       - name: Upload Issue Explainer Video Artifact
         if: always()
