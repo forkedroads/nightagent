@@ -1,7 +1,19 @@
 import { spawn } from "node:child_process";
 
 const DEFAULT_MAX_BUFFER = 4 * 1024 * 1024;
-const ALLOWED_BINARIES = new Set(["node", "npm", "npx", "omega", "opencode", "tirion", "ffmpeg", "ffprobe", "git", "pytest"]);
+const ALLOWED_BINARIES = new Set([
+  "node",
+  "npm",
+  "npx",
+  "omega",
+  "opencode",
+  "tirion",
+  "hyperframes",
+  "ffmpeg",
+  "ffprobe",
+  "git",
+  "pytest",
+]);
 
 function safeBinary(bin) {
   const value = String(bin ?? "").trim();

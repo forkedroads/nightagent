@@ -2005,6 +2005,13 @@ test("process: runCommand passes input, captures output, times out, and validate
       }),
     /spawn failed/,
   );
+
+  const scriptDir = tmpDir();
+  const hyperframesBin = path.join(scriptDir, "hyperframes");
+  fs.writeFileSync(hyperframesBin, "#!/bin/sh\necho hyperframes-ok\n", { mode: 0o755 });
+  const hyperframesRun = await runCommand(hyperframesBin, [], { timeoutMs: 5000 });
+  assert.equal(hyperframesRun.code, 0);
+  assert.equal(hyperframesRun.stdout.trim(), "hyperframes-ok");
 });
 
 test("github client: sends auth headers and handles raw diff and 404 release lookup", async () => {
