@@ -35,7 +35,7 @@ import {
   upsertComment,
 } from "../src/publishers/github.mjs";
 import { buildMorningReportMarkdown, generateMorningReport, stateFromActivityDay } from "../src/reporter.mjs";
-import { runMorningBriefing, runNightShiftTick, runPipeline } from "../src/shift.mjs";
+import { parseArgs, runMorningBriefing, runNightShiftTick, runPipeline } from "../src/shift.mjs";
 import { runOmegaNightShift } from "../src/omega/night-shift-team.mjs";
 import { runTriage, validateReviewerResult, validateScreenerResult, wrapUntrusted } from "../src/triage.mjs";
 import {
@@ -1982,6 +1982,19 @@ test("openrouter backend: sends JSON requests, surfaces HTTP errors, and rejects
     () => empty.complete({ model: "openrouter:nvidia/test:free", user: "hello" }),
     /missing message content/,
   );
+});
+
+test("cli: parseArgs handles boolean flags without consuming the next argument", () => {
+  assert.deepEqual(parseArgs(["omega-issue", "--number", "12", "--checkpoint", "cp.json", "--drill"]), {
+    command: "omega-issue",
+    flags: { number: "12", checkpoint: "cp.json", drill: true },
+    positional: [],
+  });
+  assert.deepEqual(parseArgs(["omega-night-shift", "--tick", "--resume", "--checkpoint", "cp.json"]), {
+    command: "omega-night-shift",
+    flags: { tick: true, resume: true, checkpoint: "cp.json" },
+    positional: [],
+  });
 });
 
 test("process: runCommand passes input, captures output, times out, and validates binaries/arguments", async () => {

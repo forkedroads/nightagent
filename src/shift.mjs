@@ -494,7 +494,7 @@ export async function runNightShiftLoop({ config, logger, deps = {}, now = () =>
   });
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const [command, ...rest] = argv;
   const flags = {};
   const positional = [];
