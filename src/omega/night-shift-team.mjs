@@ -256,16 +256,24 @@ export function createOmegaNightShiftTeam({
     if (isStepDone(stage, "publish")) return stage.steps.publish.output;
     const triage = await ensureTriage(number);
     const context = stage.steps.collect.output;
-    const result = triage.proceed ? stage.steps.agent?.output || null : null;
-    const gateOut = triage.proceed ? await evaluateGateFor(number) : null;
-    const gate = gateOut?.gate || null;
+    let result = null;
+    let gate = null;
     let finalStatus = "completed";
-    if (triage.proceed && result) {
-      if (stage.steps.agent?.status === "skipped" || result?.skipped) finalStatus = "skipped_budget";
-      else if (gate?.status === "failed") finalStatus = "aborted_gate_failed";
+    if (triage.proceed) {
+      const agentStatus = stage.steps.agent?.status;
+      if (agentStatus === "error" || (!stage.steps.agent?.output && agentStatus !== "skipped")) {
+        finalStatus = "failed_agent";
+      } else if (agentStatus === "skipped" || stage.steps.agent?.output?.skipped) {
+        finalStatus = "skipped_budget";
+      } else {
+        result = stage.steps.agent.output;
+        const gateOut = await evaluateGateFor(number);
+        gate = gateOut?.gate || null;
+        if (gate?.status === "failed") finalStatus = "aborted_gate_failed";
+      }
     }
-    let publishOutput = { skipped: true, reason: finalStatus === "skipped_budget" ? "budget" : "not_published" };
-    if (finalStatus !== "skipped_budget") {
+    let publishOutput = { skipped: true, reason: finalStatus === "completed" ? "not_published" : finalStatus };
+    if (finalStatus !== "skipped_budget" && finalStatus !== "failed_agent") {
       logger.info("Step 5: rendering HyperFrames video and publishing comment...");
       const publish = await fullDeps.publishPipelineResult({
         config,

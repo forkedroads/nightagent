@@ -1680,7 +1680,7 @@ test("omega team: honors MAX_FIXES_PER_SHIFT budget and records skipped_budget h
   assert.equal(shiftState.fixesUsed, 2);
 });
 
-test("omega team: records a coding-agent error honestly and fails the workflow", async () => {
+test("omega team: records a coding-agent error honestly and skips publishing", async () => {
   const setup = setupOmegaIssue();
   setup.deps.provider.solveIssue = async () => {
     throw new Error("tirion failed");
@@ -1693,10 +1693,14 @@ test("omega team: records a coding-agent error honestly and fails the workflow",
     deps: setup.deps,
     now: setup.now,
   });
-  assert.notEqual(result.status, "succeeded");
+  assert.equal(result.status, "succeeded");
+  assert.equal(setup.calls.publish, 0);
   const stage = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "omega-issue-7.json"), "utf8"));
   assert.equal(stage.steps.agent.status, "error");
   assert.match(stage.steps.agent.error, /tirion failed/);
+  assert.equal(stage.status, "failed_agent");
+  const shiftState = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "night-shift-state.json"), "utf8"));
+  assert.equal(shiftState.processed[0].status, "failed_agent");
 });
 
 test("omega team: resumes from the saved checkpoint without repeating completed steps", async () => {
