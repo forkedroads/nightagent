@@ -2,6 +2,7 @@
   "name": "nightshift-unified",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Unified PR/Issue agent pipeline with local HyperFrames video overviews",
   "engines": {
@@ -9,10 +10,16 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "test:coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.mjs",
     "shift": "node src/shift.mjs",
     "build:site": "node src/site/build.mjs"
   },
   "devDependencies": {
     "hyperframes": "0.10.52"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
   }
 }
