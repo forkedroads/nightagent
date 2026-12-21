@@ -355,6 +355,12 @@ export function createOmegaNightShiftTeam({
     additionalProperties: false,
   });
 
+  function requireIssueNumber(value) {
+    const number = Number(value);
+    if (!Number.isInteger(number) || number <= 0) throw new Error(`Invalid issueNumber '${value}'.`);
+    return number;
+  }
+
   const scanIssueTool = tool({
     name: "scan_issue",
     description: "Start or continue a Night Shift window and select the next unprocessed issue (or a specific issue).",
@@ -402,9 +408,9 @@ export function createOmegaNightShiftTeam({
   const collectIssueTool = tool({
     name: "collect_issue",
     description: "Collect the issue body, comments and repository tree for an issue.",
-    inputSchema: objectSchema({ issueNumber: { type: ["number", "string"] } }, ["issueNumber"]),
+    inputSchema: objectSchema({ issueNumber: { type: "integer" } }, ["issueNumber"]),
     execute: async ({ issueNumber }) => {
-      const number = Number(issueNumber);
+      const number = requireIssueNumber(issueNumber);
       const context = await ensureCollect(number);
       return { issueNumber: number, title: context.title, htmlUrl: context.htmlUrl, labels: context.labels };
     },
@@ -413,9 +419,9 @@ export function createOmegaNightShiftTeam({
   const triageIssueTool = tool({
     name: "triage_issue",
     description: "Run the Night Shift triage pipeline (Fast Screener + Advocate/Skeptic) for an issue.",
-    inputSchema: objectSchema({ issueNumber: { type: ["number", "string"] } }, ["issueNumber"]),
+    inputSchema: objectSchema({ issueNumber: { type: "integer" } }, ["issueNumber"]),
     execute: async ({ issueNumber }) => {
-      const number = Number(issueNumber);
+      const number = requireIssueNumber(issueNumber);
       const triage = await ensureTriage(number);
       return {
         issueNumber: number,
@@ -431,9 +437,9 @@ export function createOmegaNightShiftTeam({
   const routeTool = tool({
     name: "read_triage_decision",
     description: "Read the triage decision for an issue to route the workflow.",
-    inputSchema: objectSchema({ issueNumber: { type: ["number", "string"] } }, ["issueNumber"]),
+    inputSchema: objectSchema({ issueNumber: { type: "integer" } }, ["issueNumber"]),
     execute: async ({ issueNumber }) => {
-      const number = Number(issueNumber);
+      const number = requireIssueNumber(issueNumber);
       const triage = await ensureTriage(number);
       return { issueNumber: number, decision: triage.decision, proceed: Boolean(triage.proceed), risk: triage.risk || null };
     },
@@ -442,9 +448,9 @@ export function createOmegaNightShiftTeam({
   const solveIssueTool = tool({
     name: "solve_issue_with_tirion",
     description: "Hand the issue to Tirion (coding agent) to patch, test and open a Draft PR.",
-    inputSchema: objectSchema({ issueNumber: { type: ["number", "string"] } }, ["issueNumber"]),
+    inputSchema: objectSchema({ issueNumber: { type: "integer" } }, ["issueNumber"]),
     execute: async ({ issueNumber }) => {
-      const number = Number(issueNumber);
+      const number = requireIssueNumber(issueNumber);
       await ensureTriage(number);
       if (drillHang) {
         const marker = process.env.OMEGA_DRILL_MARKER || path.join(config.paths.runs, "drill-fix-started.marker");
@@ -465,9 +471,9 @@ export function createOmegaNightShiftTeam({
   const checkSonarGateTool = tool({
     name: "check_sonar_gate",
     description: "Read the SonarQube quality gate result for the Draft PR created for an issue.",
-    inputSchema: objectSchema({ issueNumber: { type: ["number", "string"] } }, ["issueNumber"]),
+    inputSchema: objectSchema({ issueNumber: { type: "integer" } }, ["issueNumber"]),
     execute: async ({ issueNumber }) => {
-      const number = Number(issueNumber);
+      const number = requireIssueNumber(issueNumber);
       const out = await evaluateGateFor(number);
       return {
         issueNumber: number,
@@ -485,11 +491,11 @@ export function createOmegaNightShiftTeam({
     name: "retry_issue_with_tirion",
     description: "Hand a failed quality gate back to Tirion once with the exact failure output.",
     inputSchema: objectSchema(
-      { issueNumber: { type: ["number", "string"] }, feedback: { type: "string" } },
+      { issueNumber: { type: "integer" }, feedback: { type: "string" } },
       ["issueNumber", "feedback"],
     ),
     execute: async ({ issueNumber, feedback }) => {
-      const number = Number(issueNumber);
+      const number = requireIssueNumber(issueNumber);
       const retry = await retrySolve(number, feedback);
       return { issueNumber: number, ...retry, result: summaryResult(retry.result) };
     },
@@ -498,9 +504,9 @@ export function createOmegaNightShiftTeam({
   const publishResultTool = tool({
     name: "publish_result",
     description: "Publish the issue comment/video, record activity, and update the Night Shift state.",
-    inputSchema: objectSchema({ issueNumber: { type: ["number", "string"] } }, ["issueNumber"]),
+    inputSchema: objectSchema({ issueNumber: { type: "integer" } }, ["issueNumber"]),
     execute: async ({ issueNumber }) => {
-      const number = Number(issueNumber);
+      const number = requireIssueNumber(issueNumber);
       return ensurePublished(number);
     },
   });
