@@ -1,0 +1,14 @@
+node_modules/
+.omega/
+.omega-tmp/
+*.tmp
+*.tmp-*
+.env
+.DS_Store
+keys/
+_site/
+
+# local runtime artifacts
+*.mp4
+checkpoints/*.json
+runs/*.log

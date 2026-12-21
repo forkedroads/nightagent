@@ -1,0 +1,94 @@
+{
+  "provider": "opencode",
+  "llm": {
+    "backend": "omega",
+    "omegaBin": "omega",
+    "openrouterBaseUrl": "https://openrouter.ai/api/v1",
+    "requestTimeoutMs": 180000
+  },
+  "models": {
+    "triage": {
+      "fast": [
+        "openrouter:nvidia/nemotron-3.5-lightning:free",
+        "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+      ],
+      "deep": [
+        "openrouter:nvidia/nemotron-3.5-lightning:free",
+        "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "openrouter:recursive/flint-v1.1:free"
+      ],
+      "skeptic": [
+        "openrouter:nvidia/nemotron-3.5-lightning:free",
+        "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "openrouter:recursive/flint-v1.1:free"
+      ]
+    },
+    "codingAgent": ["openrouter/recursive/flint-v1.1:free"],
+    "fallback": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+  },
+  "providers": {
+    "opencode": {
+      "bin": "opencode",
+      "args": ["run", "--standalone", "--auto", "--model", "{model}", "{prompt}"],
+      "models": ["openrouter/nvidia/nemotron-3.5-lightning:free", "openrouter/recursive/flint-v1.1:free"],
+      "timeoutMs": 300000
+    },
+    "tirion": {
+      "bin": "tirion",
+      "args": [
+        "--prompt",
+        "{prompt}",
+        "--prompt-permission-mode",
+        "fail-on-ask",
+        "--format",
+        "result-json",
+        "--timeout",
+        "300",
+        "--build-base-model",
+        "{model}"
+      ],
+      "env": {
+        "TIRION_BUILD_PROVIDER_PROFILE": "openrouter"
+      },
+      "models": ["openrouter/recursive/flint-v1.1:free"],
+      "timeoutMs": 330000
+    }
+  },
+  "shift": {
+    "intervalMinutes": 45,
+    "durationHours": 6,
+    "maxFixesPerShift": 2,
+    "scanLabels": ["nightshift"],
+    "itemsPerTick": 1
+  },
+  "sonar": {
+    "host": "https://sonarcloud.io",
+    "pollIntervalMs": 10000,
+    "pollTimeoutMs": 180000,
+    "required": false
+  },
+  "video": {
+    "command": ["npx", "hyperframes"],
+    "targetMinSec": 30,
+    "targetMaxSec": 45,
+    "keepTemp": false
+  },
+  "limits": {
+    "maxDiffChars": 60000,
+    "maxIssueBodyChars": 20000,
+    "maxFiles": 100,
+    "maxFilePatchChars": 4000,
+    "maxComments": 10,
+    "maxCommentChars": 2000,
+    "pytestCommand": ["pytest", "-q"],
+    "pytestTimeoutMs": 300000
+  },
+  "paths": {
+    "checkpoints": "checkpoints",
+    "runs": "runs",
+    "reports": "reports"
+  },
+  "activity": {
+    "dir": "activity"
+  }
+}

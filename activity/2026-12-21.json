@@ -1,0 +1,36 @@
+{
+  "date": "/2026-12-2",
+  "entries": [
+    {
+      "id": "issue-8",
+      "timestamp": "2026-12-21T00:09:58.621Z",
+      "kind": "issue-escalation",
+      "repo": "forkedroads/flask",
+      "number": 8,
+      "title": "Evaluate changing the default SESSION_COOKIE_SAMESITE to Lax",
+      "url": "https://github.com/forkedroads/flask/issues/8",
+      "status": "completed",
+      "verdict": null,
+      "risk": "med",
+      "decision": "escalate_human",
+      "gate": null,
+      "draftPrUrl": null,
+      "draftPrNumber": null,
+      "commentUrl": "https://github.com/forkedroads/flask/issues/8#issuecomment-7897311158",
+      "video": {
+        "assetName": "issue-8-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-8-fix-overview.mp4",
+        "poster": "media/issue-8-fix-overview.jpg"
+      },
+      "models": {
+        "fast": "openrouter:nvidia/nemotron-3.5-lightning:free"
+      },
+      "cost": "$0.00",
+      "summary": "The issue requests an evaluation of a significant security‑policy change that could affect many Flask applications. It involves trade‑offs between CSRF protection and existing cross‑site cookie usage, and lacks a concrete, scoped course of action. Such architectural, ambiguous decisions fall outside the scope of a simple proceed/quarantine classification and require human judgment.",
+      "rootCause": null,
+      "findingsCount": null,
+      "branch": null
+    }
+  ]
+}

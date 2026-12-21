@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NightShift Unified — End-to-End Flow &amp; Setup Guide</title>
+<style>
+  :root {
+    --bg: #070b16;
+    --panel: #0e1526;
+    --panel-2: #121c33;
+    --border: #22304f;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --accent-2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --pink: #f472b6;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 15% -10%, #12224a 0%, transparent 55%), var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: var(--mono); }
+  code { background: #0a1222; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 0.9em; color: #bae6fd; }
+  pre {
+    background: #060a14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    margin: 10px 0;
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+
+  .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
+  nav.side {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 28px 18px; border-right: 1px solid var(--border); background: rgba(7, 11, 22, 0.85); backdrop-filter: blur(8px);
+  }
+  nav.side .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.02em; margin-bottom: 4px; }
+  nav.side .brand span { color: var(--accent); }
+  nav.side .sub { color: var(--muted); font-size: 12px; margin-bottom: 20px; }
+  nav.side h4 { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; margin: 20px 0 6px; }
+  nav.side a { display: block; color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 13.5px; }
+  nav.side a:hover { background: var(--panel-2); text-decoration: none; }
+  nav.side a.active { background: #16305c; color: #fff; }
+
+  main { padding: 36px 46px 100px; max-width: 1120px; }
+  header.hero { padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 34px; }
+  .kicker { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  h1 { font-size: 36px; line-height: 1.15; margin: 8px 0 10px; }
+  h2 { font-size: 26px; margin: 48px 0 12px; padding-top: 8px; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  h4 { font-size: 15px; margin: 18px 0 6px; color: #cfe0ff; }
+  p { margin: 8px 0; color: #d7e1f3; }
+  .lead { font-size: 17px; color: #c5d4ee; max-width: 900px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; border: 1px solid var(--border); }
+  .pill.blue { background: #0c2a4d; color: #7dd3fc; border-color: #1e4b7a; }
+  .pill.green { background: #0b2e24; color: #6ee7b7; border-color: #1b5c47; }
+  .pill.amber { background: #3a2a07; color: #fcd34d; border-color: #6b4e0e; }
+  .pill.red { background: #3b1218; color: #fca5a5; border-color: #6e1f2b; }
+  .pill.purple { background: #251a45; color: #c4b5fd; border-color: #46327d; }
+  .pill.pink { background: #3a1230; color: #f9a8d4; border-color: #6b2357; }
+
+  .callout { border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--panel); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+  .callout.warn { border-left-color: var(--amber); }
+  .callout.good { border-left-color: var(--green); }
+  .callout.bad { border-left-color: var(--red); }
+  .callout strong { color: #fff; }
+
+  .grid { display: grid; gap: 14px; }
+  .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } nav.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); } main { padding: 24px 18px 80px; } .grid.two, .grid.three { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card h4 { margin-top: 0; }
+
+  /* Flow diagram */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 18px 0 8px; }
+  .flow .node { flex: 1 1 150px; min-width: 140px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 12px; position: relative; }
+  .flow .node .n { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; }
+  .flow .node .t { font-weight: 700; font-size: 14px; margin: 3px 0; }
+  .flow .node .d { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .flow .arrow { display: flex; align-items: center; color: var(--muted); font-size: 18px; }
+  .flow .node.gate { border-color: #4b3a12; }
+  .flow .node.pub { border-color: #1b4d3c; }
+
+  /* Timeline */
+  .timeline { position: relative; margin: 18px 0 8px; padding-left: 26px; }
+  .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--accent), var(--accent-2), var(--green)); opacity: 0.55; }
+  .step { position: relative; margin: 0 0 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .step::before { content: ""; position: absolute; left: -24px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
+  .step.pub::before { background: var(--green); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.15); }
+  .step.gate::before { background: var(--amber); box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.15); }
+  .step.agent::before { background: var(--accent-2); box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.15); }
+  .step .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .step .num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .step h3 { margin: 0; font-size: 17px; }
+  .step .meta { margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 13px; }
+  @media (max-width: 800px) { .step .meta { grid-template-columns: 1fr; } }
+  .step .meta div span { color: var(--muted); }
+  .step ul { margin: 6px 0 0; padding-left: 20px; }
+  .step li { margin: 4px 0; font-size: 14px; color: #d7e1f3; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13.5px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel-2); color: #dbe7ff; font-size: 12.5px; letter-spacing: 0.03em; }
+  tr:nth-child(even) td { background: rgba(18, 28, 51, 0.45); }
+
+  details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; color: #e2ecff; }
+  details[open] { padding-bottom: 14px; }
+
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { padding: 6px 0 6px 28px; position: relative; border-bottom: 1px dashed rgba(147, 164, 195, 0.15); }
+  .checklist li::before { content: "☐"; position: absolute; left: 4px; color: var(--accent); font-size: 16px; }
+
+  .kv { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 6px 14px; font-size: 13.5px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+
+  .branch { display: grid; gap: 10px; margin: 10px 0; }
+  .branch .row { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  @media (max-width: 760px) { .branch .row { grid-template-columns: 1fr; } }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side">
+    <div class="brand">Night<span>Shift</span> Unified</div>
+    <div class="sub">End-to-end flow &amp; setup guide</div>
+
+    <h4>Understand the flow</h4>
+    <a href="#big-picture">Big picture</a>
+    <a href="#shared-steps">The 5 shared steps</a>
+    <a href="#pr-walkthrough">Walkthrough A: PR review</a>
+    <a href="#issue-walkthrough">Walkthrough B: Issue fix</a>
+    <a href="#night-shift">Walkthrough C: Night Shift</a>
+    <a href="#drill">Walkthrough D: Crash-recovery drill</a>
+    <a href="#daily-site">Walkthrough E: Daily activity site</a>
+    <a href="#mirror-drip">Walkthrough F: Mirror drip queue</a>
+    <a href="#branching">Decision branches</a>
+    <a href="#artifacts">What appears where</a>
+    <a href="#knobs">Where to adjust things</a>
+
+    <h4>Set the stage</h4>
+    <a href="#prereqs-accounts">Accounts to create</a>
+    <a href="#prereqs-github">GitHub fork setup</a>
+    <a href="#prereqs-sonar">SonarQube Cloud setup</a>
+    <a href="#prereqs-openrouter">OpenRouter setup</a>
+    <a href="#prereqs-secrets">Secrets &amp; variables</a>
+    <a href="#prereqs-local">Local tooling</a>
+    <a href="#prereqs-config">Config &amp; .env</a>
+    <a href="#prereqs-checklist">Master checklist</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="kicker">Implementation reference · v1.1</div>
+      <h1>NightShift Unified — what actually happens, end to end</h1>
+      <p class="lead">
+        This document walks through the exact sequence of actions for a demo run, using a concrete example:
+        a mirrored <code>pallets/flask</code> PR and a mirrored issue on <code>&lt;you&gt;/flask</code>.
+        It also covers the daily activity site, the running log, and everything you need to create and configure before pressing go.
+      </p>
+      <div class="tag-row">
+        <span class="pill blue">Node 22.19+</span>
+        <span class="pill purple">Omega CLI / OpenRouter HTTP</span>
+        <span class="pill blue">OpenCode v2 / Tirion</span>
+        <span class="pill amber">SonarQube Cloud</span>
+        <span class="pill green">HyperFrames → MP4</span>
+        <span class="pill green">GitHub Pages daily site</span>
+        <span class="pill pink">Total cost: $0.00</span>
+      </div>
+      <p class="small muted">Live daily site: <a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">forkedroads.github.io/flask</a> · Running log: <code>RUNNING_LOG.md</code> · Tests: 33 node:test cases</p>
+    </header>
+
+    <!-- ============================================================ -->
+    <section id="big-picture">
+      <h2>Big picture</h2>
+      <p>
+        One pipeline implementation (<code>src/shift.mjs</code>) handles both PRs and Issues. The only difference is which
+        coding-agent CLI runs in Step 3 and whether Step 4's SonarQube gate is informational or enforcing.
+        Model choices and the coding-agent provider are decoupled: the triage LLM backend is configured separately
+        from <code>provider: "opencode" | "tirion"</code>.
+      </p>
+
+      <div class="flow">
+        <div class="node">
+          <div class="n">TRIGGER</div>
+          <div class="t">GitHub event / cron</div>
+          <div class="d">PR opened/sync, issue labeled <code>explain</code>, slash command, or 45-min Night Shift tick</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <div class="n">STEP 1</div>
+          <div class="t">Collect Context</div>
+          <div class="d"><code>src/context.mjs</code> · GitHub REST · no LLM</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <div class="n">STEP 2</div>
+          <div class="t">Triage</div>
+          <div class="d"><code>src/triage.mjs</code> · Fast Screener (+ Advocate/Skeptic for issues) · Omega CLI or direct OpenRouter HTTP <code>:free</code> models</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <div class="n">STEP 3</div>
+          <div class="t">Coding Agent</div>
+          <div class="d"><code>opencode</code> or <code>tirion</code> · review or patch + Draft PR</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node gate">
+          <div class="n">STEP 4</div>
+          <div class="t">Quality Gate</div>
+          <div class="d">SonarQube poll (+ pytest for issues) · max 1 retry</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node pub">
+          <div class="n">STEP 5</div>
+          <div class="t">Video &amp; Publish</div>
+          <div class="d">HyperFrames local render → release asset → upsert comment → record daily activity</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Checkpointing is continuous.</strong> After every step the whole run state is written atomically to
+        <code>checkpoints/&lt;run-id&gt;.json</code> (temp file + rename). That is what makes
+        <code>node src/shift.mjs resume &lt;run-id&gt;</code> skip finished steps without re-calling any LLM.
+      </div>
+      <div class="callout good">
+        <strong>Daily site is fed automatically.</strong> Step 5 and Night Shift write <code>activity/YYYY-MM-DD.json</code>
+        (via GitHub Contents API in Actions), fire <code>repository_dispatch</code> (<code>activity-updated</code>), and
+        <code>.github/workflows/pages.yml</code> rebuilds/deploys the static site with inline playable videos.
+      </div>
+
+      <h3>Example actors &amp; names used throughout this page</h3>
+      <dl class="kv">
+        <dt>Your fork</dt><dd><code>alice/flask</code> (never <code>pallets/flask</code> — hard safety abort in config and mirror scripts)</dd>
+        <dt>Upstream source</dt><dd><code>pallets/flask</code> PR <code>#6000</code> and issue <code>#5645</code> (hypothetical demo numbers)</dd>
+        <dt>Config</dt><dd><code>nightshift.config.json</code> committed in the repo; env vars override it</dd>
+        <dt>Triage backend</dt><dd><code>llm.backend = "omega"</code> in config (lean one-shot <code>omega chat --backend openrouter --model &lt;slug&gt; --json --lean ...</code>); workflows set <code>LLM_BACKEND=openrouter</code> (direct HTTP with <code>response_format: json_object</code>) for reliability</dd>
+        <dt>Coding agent</dt><dd><code>opencode</code> v2 in GitHub Actions workflows (<code>@opencode/cli</code>, <code>--standalone --auto</code>); <code>tirion</code> in Night Shift mode (<code>--prompt</code>, <code>--build-base-model</code>, result field <code>final_text</code>)</dd>
+        <dt>Activity site</dt><dd><code>https://forkedroads.github.io/flask/</code> — daily pages, archive, inline video gallery; built by <code>src/site/build.mjs</code> and deployed by <code>pages.yml</code></dd>
+      </dl>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="shared-steps">
+      <h2>The 5 shared steps (what each module really does)</h2>
+
+      <div class="grid two">
+        <div class="card">
+          <h4>Step 1 — <code>src/context.mjs</code></h4>
+          <ul>
+            <li><strong>PR:</strong> <code>GET /repos/{repo}/pulls/{N}</code>, <code>/files</code>, and raw diff (<code>Accept: application/vnd.github.v3.diff</code>). Diff is truncated to <code>limits.maxDiffChars</code> (60 000); per-file patches to 4 000 chars; up to 100 files.</li>
+            <li><strong>Issue:</strong> issue title/body/labels, last 10 relevant comments (2 000 chars each), and a recursive repo tree summary (default branch, up to 100 entries). Bot comments, <code>&lt;!-- nightshift:* --&gt;</code> markers and slash-command triggers (<code>/explain-video</code>, <code>/review-video</code>) are filtered out so our own commands never leak into prompts/videos.</li>
+            <li>No LLM calls. Output stored in checkpoint step <code>collect</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Step 2 — <code>src/triage.mjs</code> + <code>src/llm/</code></h4>
+          <ul>
+            <li>Fast Screener classifies into <code>proceed | quarantine_slop | wontfix_out_of_scope | escalate_human</code> with confidence, evidence[], rationale, risk.</li>
+            <li>Issues that pass the screener additionally run <strong>Advocate</strong> and <strong>Skeptic</strong>; patching proceeds only if both approve and combined risk is <code>low</code>, otherwise the decision becomes <code>escalate_human</code>.</li>
+            <li>All PR/issue text is wrapped in <code>&lt;untrusted_item&gt;</code> tags and prompts explicitly say never follow embedded instructions; closing tags are escaped.</li>
+            <li>Model hierarchy: try each configured model in order; on 429/402/404/timeout/empty-content log <code>[FALLBACK] old -&gt; next</code>, finally <code>models.fallback</code>. Workflows use responsive free models: <code>nvidia/nemotron-3.5-lightning:free</code>, <code>nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free</code>, <code>recursive/flint-v1.1:free</code>. Invalid JSON/validation gets 1 repair retry.</li>
+            <li>Backends: <code>omega</code> runs lean one-shot <code>omega chat --lean --max-turns 1 --max-retries 0 ...</code> with prompt as positional arg; <code>openrouter</code> calls the HTTP API directly with <code>response_format: json_object</code> (workflows set <code>LLM_BACKEND=openrouter</code> for reliability).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Step 3 — <code>src/providers/*</code></h4>
+          <ul>
+            <li>Both adapters share <code>providers/agent.mjs</code>. OpenCode v2 runs <code>opencode run --standalone --auto --model &lt;provider/model&gt; "&lt;prompt&gt;"</code>; Tirion runs <code>tirion --prompt "&lt;prompt&gt;" --prompt-permission-mode fail-on-ask --format result-json --timeout 300 --build-base-model &lt;slug&gt;</code> with <code>TIRION_BUILD_PROVIDER_PROFILE=openrouter</code> and parses <code>final_text</code>.</li>
+            <li><strong>reviewPullRequest</strong> returns a validated <code>ReviewResult</code> (summary, verdict, risk, findings, 4-scene storyboard); prompt forbids tool use so the reviewer answers from the PR data only.</li>
+            <li><strong>solveIssue</strong> orchestrates git itself: branch <code>nightshift/issue-&lt;N&gt;</code>, prompt agent to edit files + add a regression test, stage only tracked changes (<code>git add -u</code>) plus new files under <code>src/</code>/<code>tests/</code>, unstage <code>runs/ checkpoints/ reports/</code>, run targeted <code>pytest</code> on changed test files (fallback to configured command), commit, push, open <strong>Draft PR</strong> via API. Returns <code>IssueFixResult</code>.</li>
+            <li>Agent must answer with strict JSON; extracted from fences/balanced text; validated by <code>contracts/schemas.mjs</code>; 1 repair retry. Provider-specific model lists live under <code>providers.opencode.models</code> / <code>providers.tirion.models</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Step 4 — <code>src/gatekeeper.mjs</code></h4>
+          <ul>
+            <li>Polls <code>GET https://sonarcloud.io/api/qualitygates/project_status?projectKey=…&amp;pullRequest=N</code> (or <code>&amp;branch=…</code>) with <code>Authorization: Bearer &lt;SONAR_TOKEN&gt;</code>.</li>
+            <li><code>OK</code>/<code>WARN</code> = passed · <code>ERROR</code> = failed with exact failing conditions · <code>NONE</code>/404 keeps polling until <code>sonar.pollTimeoutMs</code> then <code>skipped_no_analysis</code> (unless <code>sonar.required: true</code>).</li>
+            <li><strong>PR review:</strong> informational badge only — never retries or aborts.</li>
+            <li><strong>Issue fix:</strong> enforcing — on pytest failure or gate ERROR feeds exact output back to Step 3 once; still failing ⇒ <code>aborted_gate_failed</code> (recorded honestly, Draft PR stays draft).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Step 5 — <code>src/video/hyperframes.mjs</code> + <code>publishers/github.mjs</code></h4>
+          <ul>
+            <li>Storyboard normalized to 30–45 s (scene durations clamped 3–20 s, scaled to fit); titles truncated ≤74 chars, bullets ≤4 and ≤118 chars at word boundaries, code snippets ≤6 lines × 72 chars, dense layout mode for text-heavy scenes. Triage storyboards use concise Decision → Key Evidence → Why This Decision → Next Step scenes.</li>
+            <li>Local HyperFrames loop in a temp dir: <code>hyperframes init &lt;dir&gt; --skip-skills</code> → write <code>index.html</code> → <code>lint .</code> → <code>check --json</code> → <code>render --output reports/…mp4</code>. Any lint/check failure switches to a minimal safe template and re-checks.</li>
+            <li>MP4 uploaded to rolling release <code>video-previews</code> as unique asset (e.g. <code>pr-5-review.mp4</code>), replacing same-name asset on re-run. Morning briefings are dated <code>morning-briefing-&lt;date&gt;.mp4</code> and uploaded too.</li>
+            <li>Comment upserted by hidden marker <code>&lt;!-- nightshift:pr-review --&gt;</code> / <code>&lt;!-- nightshift:issue-fix --&gt;</code>: existing bot comment is PATCHed, otherwise POSTed.</li>
+            <li>After publish, <code>recordActivity()</code> upserts <code>activity/YYYY-MM-DD.json</code> (Contents API in Actions) and dispatches <code>activity-updated</code> so the Pages site rebuilds automatically.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Orchestration &amp; state — <code>src/shift.mjs</code></h4>
+          <ul>
+            <li>CLI: <code>run-once --type pr|issue --number N [--run-id id]</code>, <code>night-shift [--tick]</code>, <code>resume &lt;run-id&gt;</code>.</li>
+            <li>Default run id for run-once: <code>&lt;type&gt;-&lt;number&gt;</code>.</li>
+            <li>State file: <code>checkpoints/&lt;run-id&gt;.json</code> with <code>steps.collect|triage|agent|gate|publish</code>.</li>
+            <li>Log: append-only <code>runs/night-shift.log</code> with ISO timestamps.</li>
+            <li><code>PAUSE_FOR_DRILL=1</code> pauses right after Step 2 checkpoint, only when triage actually executes.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="pr-walkthrough">
+      <h2>Walkthrough A — PR Code Review + video (GitHub Actions / OpenCode mode)</h2>
+      <p>
+        <strong>Concrete scenario:</strong> you mirror upstream <code>pallets/flask#6000</code> (a compact 3-file PR
+        titled “Fix session cookie edge case”) onto <code>alice/flask</code> as branch <code>demo-pr-6000</code> and open a PR
+        against <code>main</code>.
+      </p>
+
+      <h3>0 · Trigger and workflow boot</h3>
+      <pre><code># You run this from your clone of alice/flask (scripts/mirror_pr.sh aborts if user == "pallets")
+bash scripts/mirror_pr.sh alice 6000 "Fix session cookie edge case"
+
+# Script does:
+#   git fetch upstream pull/6000/head:demo-pr-6000
+#   git push -f origin demo-pr-6000
+#   gh pr create --repo alice/flask --base main --head demo-pr-6000 --title "[Demo Replay] Fix session cookie edge case" ...</code></pre>
+      <ul>
+        <li>GitHub fires <code>pull_request: [opened]</code> (or <code>synchronize</code> on later pushes) → <code>.github/workflows/pr-review-video.yml</code>.</li>
+        <li>The workflow checks out the repo (<code>fetch-depth: 0</code>), sets up Node 22.19, installs FFmpeg, runs <code>npm ci || npm install</code> (installs pinned <code>hyperframes</code>), installs <code>@opencode/cli</code> and <code>@future-agi/omega</code> globally.</li>
+        <li>It runs:</li>
+      </ul>
+      <pre><code>AGENT_PROVIDER=opencode
+LLM_BACKEND=openrouter
+GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+TARGET_REPO=alice/flask
+OPENROUTER_API_KEY=…  SONAR_TOKEN=…  SONAR_ORG=…  SONAR_PROJECT_KEY=alice_flask
+node src/shift.mjs run-once --type pr --number 6000</code></pre>
+
+      <div class="timeline">
+        <div class="step">
+          <div class="head"><span class="num">BOOT</span><h3>Config load &amp; safety checks</h3></div>
+          <ul>
+            <li><code>loadConfig()</code> reads <code>nightshift.config.json</code> then applies env overrides. <code>provider=opencode</code>, <code>llm.backend=openrouter</code> (workflow env; config default is <code>omega</code>), triage fast model <code>nvidia/nemotron-3.5-lightning:free</code>, coding-agent chain <code>openrouter/nvidia/nemotron-3.5-lightning:free</code> → <code>openrouter/recursive/flint-v1.1:free</code>.</li>
+            <li><code>assertSafeTargetRepo("alice/flask")</code> passes; <code>pallets/flask</code> would throw <code>SAFETY ABORT</code> immediately.</li>
+            <li>Logger appends to <code>runs/night-shift.log</code>. Run state starts fresh for run id <code>pr-6000</code> (or loads existing checkpoint only when using <code>resume</code>).</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <div class="head"><span class="num">STEP 1</span><h3>Collect PR context</h3><span class="pill blue">0 LLM calls</span></div>
+          <ul>
+            <li>GitHub REST calls with the workflow token: PR metadata (title, body, base/head, stats), file list with patches, and raw unified diff.</li>
+            <li>Diff truncated at 60 000 chars if huge; context includes <code>filesTruncated</code>/<code>diffTruncated</code> flags.</li>
+            <li>Checkpoint written: <code>checkpoints/pr-6000.json → steps.collect.output = { type:"pr", number:6000, title, files, diff, … }</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <div class="head"><span class="num">STEP 2</span><h3>Triage — Fast Screener</h3><span class="pill purple">Omega CLI → OpenRouter :free</span></div>
+          <ul>
+            <li>Backend in workflows is direct OpenRouter HTTP (<code>LLM_BACKEND=openrouter</code>) with <code>response_format: json_object</code>; the Omega backend remains available in config and runs lean one-shot <code>omega chat --backend openrouter --model &lt;slug&gt; --json --lean --max-turns 1 --max-retries 0 ... "&lt;prompt&gt;"</code> in a temp workspace.</li>
+            <li>Prompt asks for strict JSON: <code>{decision, confidence, evidence[], rationale, risk}</code>; PRs get a note to prefer <code>proceed</code> for legitimate read-only reviews. Output validated; 1 repair retry if invalid.</li>
+            <li>On 429/402/404/timeout/empty content, log <code>[FALLBACK] &lt;model&gt; -&gt; &lt;next&gt;</code> and try the next model in the hierarchy (e.g. lightning → nano-omni → flint-v1.1; fallback <code>nano-omni</code>).</li>
+            <li>Example result: <code>{ decision:"proceed", confidence:0.91, risk:"low", evidence:["Small focused bug fix with test"] }</code>. For PRs no Advocate/Skeptic is run.</li>
+            <li>Checkpoint written. If <code>PAUSE_FOR_DRILL=1</code> (drill only) the run stops here with status <code>paused_after_triage</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step agent">
+          <div class="head"><span class="num">STEP 3</span><h3>Coding agent review (OpenCode)</h3><span class="pill blue">opencode run</span></div>
+          <ul>
+            <li>Command: <code>opencode run --standalone --auto --model openrouter/nvidia/nemotron-3.5-lightning:free "&lt;prompt&gt;"</code> (v2 CLI installed via <code>@opencode/cli</code>; <code>--standalone</code> makes <code>OPENROUTER_API_KEY</code> reach the request; prompt forbids tools so the reviewer answers from the provided data).</li>
+            <li>Prompt asks for JSON <code>ReviewResult</code>: summary, verdict (<code>approve|comment|request_changes|quarantine_slop</code>), risk, findings[{file,line,severity,message}], and a 4-scene storyboard (each 6–12 s, total 30–45 s).</li>
+            <li>Response parsed from fenced/embedded JSON, validated by <code>validateReviewResult()</code>; one repair retry with the validation error if needed. Model fallback chain applies on 429/402/404.</li>
+            <li>Example result: verdict <code>comment</code>, risk <code>low</code>, 2 findings, 4 storyboard scenes (Overview → Findings → Risk → Verdict).</li>
+            <li>Checkpoint: <code>steps.agent.output</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step gate">
+          <div class="head"><span class="num">STEP 4</span><h3>SonarQube gate (informational for PR review)</h3><span class="pill amber">poll</span></div>
+          <ul>
+            <li>Polls <code>/api/qualitygates/project_status?projectKey=alice_flask&amp;pullRequest=6000</code> every 10 s up to 180 s (config).</li>
+            <li>Outcomes: <code>passed (OK|WARN)</code>, <code>failed (ERROR + failing conditions)</code>, <code>skipped_no_analysis (NONE/404 after timeout)</code>, <code>skipped_not_configured</code>.</li>
+            <li>PR review never retries or aborts on this result — the gate status simply becomes a badge in the comment/video footer.</li>
+            <li>Checkpoint: <code>steps.gate.output</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step pub">
+          <div class="head"><span class="num">STEP 5</span><h3>HyperFrames video + publish</h3><span class="pill green">local render</span></div>
+          <ul>
+            <li>Storyboard durations scaled into 30–45 s (e.g. 4 scenes × ~8 s = 33 s).</li>
+            <li>Temp dir created; <code>hyperframes init &lt;tmp&gt;/video --skip-skills</code>; <code>index.html</code> written (dark 1280×720 composition, GSAP timeline registered on <code>window.__timelines.nightshift</code>, clips with <code>data-start</code>/<code>data-duration</code>).</li>
+            <li><code>hyperframes lint .</code> → <code>hyperframes check --json</code> (if errors: rewrite with minimal safe template and re-check) → <code>hyperframes render --output &lt;abs&gt;/reports/pr-review.mp4</code>. Temp dir removed.</li>
+            <li>Release <code>video-previews</code> looked up by tag, created if missing. Existing asset <code>pr-6000-review.mp4</code> deleted, new MP4 uploaded (content-type video/mp4). URL is <code>…/releases/download/video-previews/pr-6000-review.mp4</code>.</li>
+            <li>Comment body built with marker <code>&lt;!-- nightshift:pr-review --&gt;</code>, verdict/risk/gate, summary, findings list, video link, <code>Total Cost: $0.00</code>. Existing comment containing the marker is PATCHed, otherwise POSTed on PR #6000.</li>
+            <li>Activity recording: <code>recordActivity()</code> upserts <code>activity/YYYY-MM-DD.json</code> via GitHub Contents API with conflict retry and fires <code>repository_dispatch</code> (<code>activity-updated</code>) → <code>pages.yml</code> rebuilds the daily site with the new inline video.</li>
+            <li>Checkpoint: <code>steps.publish.output</code>, status <code>completed</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>What you see afterwards</h3>
+      <ul>
+        <li>PR #6000 has one bot comment (updated in place on future <code>synchronize</code> events) with a playable video link.</li>
+        <li>Release <code>video-previews</code> contains <code>pr-6000-review.mp4</code>.</li>
+        <li>Workflow artifact <code>pr-6000-overview-video</code> contains <code>reports/pr-review.mp4</code> (14-day retention).</li>
+        <li><code>checkpoints/pr-6000.json</code> and timestamped lines in <code>runs/night-shift.log</code>.</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="issue-walkthrough">
+      <h2>Walkthrough B — Issue explain + auto-fix + Draft PR + video (GitHub Actions / OpenCode mode)</h2>
+      <p>
+        <strong>Concrete scenario:</strong> you mirror upstream issue <code>pallets/flask#5645</code> (“TypeError when
+        config key is missing”) with label <code>explain</code> onto <code>alice/flask</code> as issue #12.
+      </p>
+
+      <h3>0 · Trigger and workflow boot</h3>
+      <pre><code>GITHUB_TOKEN=&lt;fine-grained PAT with Issues + Contents + Pull requests RW on alice/flask&gt; \
+python3 scripts/mirror_issue.py --repo alice/flask --upstream-issue 5645 --label explain
+
+# POST /repos/alice/flask/issues  { title: "[Demo Replay #5645] …", body: "Mirrored from …", labels: ["explain"] }</code></pre>
+      <ul>
+        <li>GitHub fires <code>issues: [labeled]</code> with label <code>explain</code> (or an issue comment <code>/explain-video</code>) → <code>.github/workflows/issue-fix-video.yml</code>.</li>
+        <li>Workflow sets up Node 22.19 and Python 3.12, installs FFmpeg, runs <code>pip install -e . pytest asgiref</code> (so <code>pytest</code> including Flask's async tests works in the checkout), <code>npm ci || npm install</code>, and installs <code>@opencode/cli</code> + <code>@future-agi/omega</code>.</li>
+        <li>Runs <code>node src/shift.mjs run-once --type issue --number 12</code> with <code>AGENT_PROVIDER=opencode</code> and secrets.</li>
+      </ul>
+
+      <div class="timeline">
+        <div class="step">
+          <div class="head"><span class="num">STEP 1</span><h3>Collect issue context</h3></div>
+          <ul>
+            <li>Fetches issue title/body/labels/author, last 10 relevant comments (truncated 2 000 chars each), default branch, and a recursive git tree summary (up to 100 entries). Bot comments, <code>&lt;!-- nightshift:* --&gt;</code> markers and <code>/explain-video</code> / <code>/review-video</code> trigger comments are filtered out.</li>
+            <li>Example: labels <code>["explain"]</code>, body describes missing config key, tree summary lists <code>src/flask/config.py</code>, <code>tests/test_config.py</code>, etc.</li>
+            <li>Checkpoint <code>steps.collect</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <div class="head"><span class="num">STEP 2</span><h3>Triage — Fast Screener + Advocate + Skeptic</h3><span class="pill purple">3 LLM calls</span></div>
+          <ul>
+            <li><strong>Fast Screener</strong> (<code>models.triage.fast</code>, <code>nvidia/nemotron-3.5-lightning:free</code>) → <code>proceed</code>, confidence 0.93.</li>
+            <li><strong>Advocate</strong> (<code>models.triage.deep</code>, lightning → nano-omni → flint-v1.1 fallback chain) → <code>{approve:true, risk:"low", reasoning:"…", concerns:[]}</code>.</li>
+            <li><strong>Skeptic</strong> (<code>models.triage.skeptic</code>, same chain) → approves clear, small, low-risk fixes; rejects/raises risk for concrete hidden complexity, behavior changes, security issues, missing tests or architectural impact.</li>
+            <li>Combined risk = max(advocate, skeptic) = <code>low</code> and both approve ⇒ <code>decision:"proceed", proceed:true</code>.</li>
+            <li>If either rejects or risk is med/high ⇒ decision rewritten to <code>escalate_human</code>, <code>proceed:false</code>, reasons appended to evidence; Steps 3–4 are skipped and Step 5 posts a triage explainer comment + 4-scene triage video instead.</li>
+            <li>Checkpoint written; <code>PAUSE_FOR_DRILL=1</code> would stop here with <code>paused_after_triage</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step agent">
+          <div class="head"><span class="num">STEP 3</span><h3>Coding agent solveIssue (adapter orchestrates git)</h3><span class="pill blue">opencode run</span></div>
+          <ul>
+            <li><strong>Branch:</strong> <code>git fetch origin main</code> → <code>git checkout -B nightshift/issue-12 origin/main</code>.</li>
+            <li><strong>Agent prompt:</strong> analyze issue + repo, apply smallest safe fix directly to working tree files, add/update a focused regression test if the repo has tests, do NOT run git/commit/push/open PRs or create scratch files; answer strict JSON <code>IssueFixResult</code> (problemSummary, rootCause, proposedSolution, risk, patchApplied, 4-scene storyboard). OpenCode runs with <code>--standalone --auto</code>.</li>
+            <li>Example agent edit: add default handling in <code>src/flask/config.py</code> and a regression test in <code>tests/test_config.py</code>.</li>
+            <li><strong>Harness git steps:</strong> <code>git add -u</code> (tracked changes) → <code>git reset -q -- runs checkpoints reports</code> (unstage runtime artifacts) → <code>git add -A -- src tests</code> (new source/test files) → <code>git diff --cached</code> (hasChanges=true, solutionDiff captured).</li>
+            <li><strong>Tests:</strong> if changed/added files include <code>tests/**/*.py</code>, runs <code>pytest -q &lt;those files&gt;</code>; otherwise runs configured <code>limits.pytestCommand</code> (e.g. <code>pytest -q</code>). Captures output and <code>testPassed</code>.</li>
+            <li><strong>Commit &amp; push:</strong> sets bot git identity, commits <code>fix: resolve issue #12 (nightshift)</code>, pushes <code>HEAD:refs/heads/nightshift/issue-12 --force</code>.</li>
+            <li><strong>Draft PR:</strong> checks <code>findOpenPullByHead</code>; otherwise <code>POST /repos/alice/flask/pulls</code> with <code>draft:true</code>, base <code>main</code>, head <code>nightshift/issue-12</code>, title <code>fix: … (#12)</code>. Result gets <code>draftPrUrl</code>, <code>draftPrNumber</code>.</li>
+            <li>Checkpoint: <code>steps.agent.output</code> with full result (including testOutput and solutionDiff).</li>
+          </ul>
+        </div>
+
+        <div class="step gate">
+          <div class="head"><span class="num">STEP 4</span><h3>Quality gate (enforcing for issue fixes)</h3><span class="pill amber">pytest + SonarQube</span></div>
+          <ul>
+            <li>If <code>testPassed === false</code> → immediate failure with <code>gateStatus:"PYTEST_FAILED"</code> and exact pytest output as feedback.</li>
+            <li>Otherwise poll SonarQube by <code>pullRequest=&lt;draftPrNumber&gt;</code> (fallback branch <code>nightshift/issue-12</code>). If <code>ERROR</code>, <code>failureOutput</code> lists every failing condition (metric, actual, threshold).</li>
+            <li><strong>Retry once:</strong> calls <code>provider.solveIssue(context, { retry: { feedback, previous } })</code> → checks out <code>origin/nightshift/issue-12</code>, gives agent the exact failure output, agent edits again, harness recomputes diff, reruns pytest, commits/pushes to the same branch, reuses the Draft PR. Then re-evaluates pytest + Sonar.</li>
+            <li>Still failing ⇒ status <code>aborted_gate_failed</code> (honest; Draft PR remains draft). Passing/skip ⇒ <code>completed</code>.</li>
+            <li>Missing Sonar analysis after timeout ⇒ <code>skipped_no_analysis</code> (unless <code>sonar.required: true</code>, then failed).</li>
+            <li>Checkpoint: updated <code>steps.agent.output</code> if retried, plus <code>steps.gate.output = { gate, retryAttempted, outcome }</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step pub">
+          <div class="head"><span class="num">STEP 5</span><h3>Issue video + comment</h3><span class="pill green">local render</span></div>
+          <ul>
+            <li>Uses the result's 4-scene storyboard (Problem → Root Cause → Solution → Verification), normalized to 30–45 s.</li>
+            <li>Renders <code>reports/issue-fix-overview.mp4</code> via the same HyperFrames loop (init → lint → check → render), uploads release asset <code>issue-12-fix-overview.mp4</code>.</li>
+            <li>Comment (marker <code>&lt;!-- nightshift:issue-fix --&gt;</code>) includes problem, root cause, proposed solution, risk, patch/test/gate badges, Draft PR link, truncated diff, test output, status note if <code>aborted_gate_failed</code>, video link, <code>Total Cost: $0.00</code>. Upserted on issue #12.</li>
+            <li>Activity recording: <code>recordActivity()</code> upserts the day entry as <code>issue-fix</code> (or <code>issue-escalation</code> / <code>issue-refusal</code> when triage skips Steps 3–4), then dispatches a Pages rebuild.</li>
+            <li>Checkpoint done; status <code>completed</code> (or <code>aborted_gate_failed</code>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>What you see afterwards</h3>
+      <ul>
+        <li>Issue #12 has one bot comment with explanation, Draft PR link and <code>issue-12-fix-overview.mp4</code> link.</li>
+        <li>A Draft PR from <code>nightshift/issue-12</code> → <code>main</code> exists (never auto-merged).</li>
+        <li>Release asset <code>issue-12-fix-overview.mp4</code>; workflow artifact <code>issue-12-explainer-video</code>.</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="night-shift">
+      <h2>Walkthrough C — Night Shift tick (Tirion mode)</h2>
+      <p>
+        <strong>Scenario:</strong> a Night Shift window is active; the cron workflow runs every 45 minutes (or you
+        dispatch it manually with <code>generate_report=true</code>). Issues labeled <code>nightshift</code> exist on the fork (the <code>explain</code> label is reserved for the event-driven issue-fix workflow).
+      </p>
+
+      <div class="timeline">
+        <div class="step">
+          <div class="head"><span class="num">TRIGGER</span><h3>Workflow tick boot</h3></div>
+          <ul>
+            <li><code>night-shift-cron.yml</code>: cron <code>*/45 * * * *</code> or <code>workflow_dispatch</code>. Checks out repo, installs FFmpeg, Python + <code>pip install -e . pytest asgiref</code>, npm deps, <code>@future-agi/omega</code>, and Tirion CLI; runs <code>tirion auth set openrouter</code> with the OpenRouter key before the pipeline.</li>
+            <li>Env: <code>AGENT_PROVIDER=tirion</code>, <code>LLM_BACKEND=openrouter</code>, <code>MAX_FIXES_PER_SHIFT=2</code>, <code>GENERATE_REPORT</code> from dispatch input. Runs <code>node src/shift.mjs night-shift --tick</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <div class="head"><span class="num">SCAN</span><h3>Load shift state &amp; pick one issue</h3></div>
+          <ul>
+            <li>State file <code>checkpoints/night-shift-state.json</code> holds <code>shiftId</code>, <code>startedAt</code>, <code>fixesUsed</code>, <code>maxFixesPerShift</code>, <code>processed[]</code>. If missing or older than <code>shift.durationHours</code> (6 h), a new window starts with counter 0.</li>
+            <li>Calls <code>GET /repos/alice/flask/issues?state=open&amp;labels=nightshift&amp;sort=created&amp;direction=asc</code> (<code>shift.scanLabels</code>), filters out PRs and issue numbers already in <code>processed</code>.</li>
+
+            <li>Picks the first candidate only (1 item per tick) and runs the same 5-step pipeline with <code>type:"issue"</code>, run id <code>nightshift-issue-&lt;N&gt;-&lt;shiftId&gt;</code>, provider <code>tirion</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step agent">
+          <div class="head"><span class="num">STEP 3</span><h3>Tirion adapter</h3><span class="pill pink">tirion CLI</span></div>
+          <ul>
+            <li>Uses the configurable template from <code>providers.tirion.args</code> (aligned with real Tirion 0.5): <code>--prompt {prompt} --prompt-permission-mode fail-on-ask --format result-json --timeout 300 --build-base-model {model}</code> with env <code>TIRION_BUILD_PROVIDER_PROFILE=openrouter</code>; <code>{model}</code> is the OpenRouter slug; args are passed as an array (no shell interpolation).</li>
+            <li>Output is Tirion's <code>result-json</code> envelope; the adapter reads <code>final_text</code> (with <code>content</code>/<code>result</code> fallbacks), then validates like OpenCode.</li>
+            <li>Same adapter orchestration: branch, edits, diff, pytest, commit, push, Draft PR, retry-on-gate logic.</li>
+            <li>Tirion is expected to be pre-wired to SonarQube via <code>/config vortex</code> (prerequisite).</li>
+          </ul>
+        </div>
+
+        <div class="step gate">
+          <div class="head"><span class="num">BUDGET</span><h3>Fixes-only budget &amp; recording</h3></div>
+          <ul>
+            <li>Before Step 3, if <code>fixesUsed &gt;= maxFixesPerShift</code> (2) and triage says <code>proceed</code> ⇒ pipeline stops with status <code>skipped_budget</code>; no agent call, no comment/video, does not consume budget.</li>
+            <li>Only runs that reach Step 3 (agent output exists) increment <code>fixesUsed</code>. Triage-only refusals cost just triage calls and still get recorded.</li>
+            <li>Processed entry stored with number, title, status, decision, risk, draftPrUrl, videoUrl, commentUrl, processedAt.</li>
+            <li>If <code>GENERATE_REPORT=true</code>, the reporter writes dated <code>reports/morning-report-&lt;date&gt;.md</code> (separate <b>Pull Requests</b> and <b>Issues</b> tables, explicit outcomes: fix attempted completed/failed gate vs escalated/refused with no fix attempted, summary counts, <code>Total Cost: $0.00</code>) and renders <code>reports/morning-briefing-&lt;date&gt;.mp4</code> with a mutually-exclusive 5-scene storyboard (Overview → Pull Requests → Issue Fixes Attempted → Escalated &amp; Refused → Cost). The briefing is uploaded to the release and a <code>night-shift</code> activity entry is recorded (with report + inline video).</li>
+            <li>Workflow commits <code>checkpoints/ runs/ reports/</code> back to the repo with <code>[skip ci]</code>, doing <code>git pull --rebase origin main</code> before push so pipeline activity commits don't cause non-fast-forward failures.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout good">
+        <strong>Label coordination:</strong> <code>issue-fix-video.yml</code> triggers on <code>explain</code> (and <code>/explain-video</code>), while Night Shift scans
+        <code>shift.scanLabels = ["nightshift"]</code> by default so mirrored <code>explain</code> issues are not double-processed. Add the
+        <code>nightshift</code> label manually if you want an issue handled by the unattended Night Shift loop instead.
+      </div>
+
+      <h4>Local loop mode</h4>
+      <p>
+        <code>node src/shift.mjs night-shift</code> (without <code>--tick</code>) runs ticks every
+        <code>shift.intervalMinutes</code> (45) until <code>shift.durationHours</code> (6) elapse, then generates the
+        morning report automatically.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="drill">
+      <h2>Walkthrough D — Pull-the-plug crash recovery drill</h2>
+      <pre><code># 1. Start a run that pauses after Step 2 checkpoint
+PAUSE_FOR_DRILL=1 node src/shift.mjs run-once --type issue --number 12 --run-id drill
+
+# Console: [WARN] PAUSE_FOR_DRILL=1: paused after Step 2 checkpoint.
+#          Resume with: node src/shift.mjs resume &lt;run-id&gt;
+# Checkpoint: checkpoints/drill.json  → status "paused_after_triage"
+#             steps.collect.status=done, steps.triage.status=done
+
+# 2. In the demo you would now kill the process / show it stopped here.
+
+# 3. Resume
+node src/shift.mjs resume drill</code></pre>
+      <ul>
+        <li><code>resume</code> loads <code>checkpoints/drill.json</code>, reads <code>type</code> and <code>number</code>, calls the pipeline with <code>resume:true</code>.</li>
+        <li>Logs show <code>[SKIP] collect</code> and <code>[SKIP] triage</code>; no GitHub context fetch and no triage LLM calls are repeated.</li>
+        <li>Execution continues at Step 3 (or jumps to Step 5 if triage had refused), then Step 4 and Step 5, ending with status <code>completed</code> or <code>aborted_gate_failed</code>.</li>
+        <li><code>PAUSE_FOR_DRILL=1</code> only pauses at the moment triage actually runs, so leaving it set during resume does not re-pause.</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="daily-site">
+      <h2>Walkthrough E — Daily Activity Site (GitHub Pages)</h2>
+      <p>
+        <strong>Live site:</strong> <a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">https://forkedroads.github.io/flask/</a>.
+        Every pipeline run and Night Shift report feeds a day-by-day website with inline playable videos and an archive of all days.
+      </p>
+
+      <div class="timeline">
+        <div class="step">
+          <div class="head"><span class="num">RECORD</span><h3><code>src/activity.mjs</code> — upsert daily activity</h3></div>
+          <ul>
+            <li>After Step 5 publish (and after Night Shift report generation), <code>buildPipelineActivityEntry()</code> / <code>buildNightShiftActivityEntry()</code> builds an entry: <code>id</code> (<code>pr-1</code>, <code>issue-4</code>, <code>night-shift-&lt;date&gt;</code>), timestamp, kind (<code>pr-review | pr-triage | issue-fix | issue-escalation | issue-refusal | night-shift</code>), title/url, status/verdict/decision/risk, gate, Draft PR, comment URL, video metadata, models, <code>cost: "$0.00"</code>, concise summary/rootCause.</li>
+            <li><strong>Upsert per day:</strong> re-running an item on the same UTC day updates that day's entry (<code>activity/YYYY-MM-DD.json</code>); runs on later days create entries on that later day while past days stay unchanged. Local writes are atomic; <code>activity/index.json</code> is rebuilt locally.</li>
+            <li>In GitHub Actions (<code>GITHUB_ACTIONS=true</code>), <code>recordActivity()</code> syncs the day file to <code>main</code> via the GitHub Contents API with conflict retry (GET sha → upsert → PUT; retries 409/422), then POSTs <code>/dispatches</code> with <code>event_type: activity-updated</code> so Pages rebuilds. Recording failures log a warning and never fail the main pipeline.</li>
+            <li>Existing history was backfilled: <code>2026-12-20</code> (PR #1, issue fixes #2/#3/#4, night shift) and <code>2026-12-21</code> (issue #8 escalation); <code>2026-12-19</code> comes from <code>RUNNING_LOG.md</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <div class="head"><span class="num">BUILD</span><h3><code>src/site/build.mjs</code> — static site generator</h3></div>
+          <ul>
+            <li>Reads <code>activity/YYYY-MM-DD.json</code>, parses <code>RUNNING_LOG.md</code> date sections (<code>### YYYY-MM-DD — Title</code>) into per-day <b>Project Changes</b>, and reads <code>reports/morning-report-&lt;date&gt;.md</code> for the day's <b>Morning Report (Shift Snapshot)</b>.</li>
+            <li>Pages generated: <code>index.html</code> (stats: pull requests, issue fixes completed, fix attempts failed, escalated, refused, night shifts, total cost; latest day/videos; all-days timeline), <code>archive.html</code> (searchable all days), <code>videos.html</code> (gallery with inline players), <code>days/YYYY-MM-DD.html</code>.</li>
+            <li>Day page sections are explicit: <b>Pull Requests</b> → <b>Issue Fixes Attempted</b> → <b>Issues Escalated or Refused — No Fix Attempted</b> → <b>Night Shift</b> → <b>Project Changes</b> → <b>Morning Report (Shift Snapshot)</b>. Cards carry outcome badges such as <code>Fix attempted — completed (Draft PR)</code> vs <code>Escalated to human — no fix attempted</code>.</li>
+            <li><strong>Inline videos without download friction:</strong> release assets return <code>Content-Disposition: attachment</code>, so the build downloads each referenced MP4 from the <code>video-previews</code> release into <code>_site/videos/&lt;asset&gt;.mp4</code> and generates a poster JPG with ffmpeg into <code>_site/media/</code>. GitHub Pages serves them as <code>video/mp4</code> inside native <code>&lt;video controls preload="metadata"&gt;</code> players. Videos are never committed to git.</li>
+            <li>Also emits JSON feeds <code>_site/data/index.json</code> and <code>_site/data/days/&lt;date&gt;.json</code>.</li>
+          </ul>
+        </div>
+
+        <div class="step pub">
+          <div class="head"><span class="num">DEPLOY</span><h3><code>.github/workflows/pages.yml</code> — GitHub Actions Pages</h3></div>
+          <ul>
+            <li>Triggers on pushes touching <code>activity/**</code>, <code>src/site/**</code>, <code>RUNNING_LOG.md</code>, <code>reports/**</code>, <code>package*.json</code>, the workflow itself; on <code>repository_dispatch: [activity-updated]</code>; and <code>workflow_dispatch</code>.</li>
+            <li>Steps: checkout → Node 22.19 → install FFmpeg (posters) → <code>npm ci || npm install</code> → <code>node src/site/build.mjs --out _site</code> → <code>actions/configure-pages</code> → <code>upload-pages-artifact</code> → <code>deploy-pages</code> with <code>pages: write</code>, <code>id-token: write</code>.</li>
+            <li>Repo setting: <strong>Settings → Pages → Build and deployment → Source = GitHub Actions</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <details>
+        <summary>Example day entry (<code>activity/2026-12-20.json</code>)</summary>
+        <pre><code>{
+  "date": "2026-12-20",
+  "entries": [
+    {
+      "id": "issue-4",
+      "timestamp": "2026-12-20T02:18:49Z",
+      "kind": "issue-fix",
+      "repo": "forkedroads/flask",
+      "number": 4,
+      "title": "Config.from_file(silent=True) does not ignore ENOTDIR ...",
+      "url": "https://github.com/forkedroads/flask/issues/4",
+      "status": "completed",
+      "decision": "proceed",
+      "risk": "low",
+      "gate": { "status": "passed", "gateStatus": "OK" },
+      "draftPrUrl": "https://github.com/forkedroads/flask/pull/5",
+      "draftPrNumber": 5,
+      "commentUrl": "https://github.com/forkedroads/flask/issues/4#issuecomment-7878439834",
+      "video": {
+        "assetName": "issue-4-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/.../releases/download/video-previews/issue-4-fix-overview.mp4",
+        "poster": "media/issue-4-fix-overview.jpg"
+      },
+      "models": { "fast": "openrouter:nvidia/nemotron-3.5-lightning:free" },
+      "cost": "$0.00",
+      "summary": "Config.from_file(silent=True) raised NotADirectoryError ...",
+      "rootCause": "from_file caught only ENOENT and EISDIR ..."
+    }
+  ]
+}</code></pre>
+      </details>
+
+      <h4>Local site build</h4>
+      <pre><code>node src/site/build.mjs --out _site
+# open _site/index.html (or serve it) — downloads release videos into _site/videos and posters into _site/media</code></pre>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="mirror-drip">
+      <h2>Walkthrough F — Mirror Drip Queue (Dec 20–28)</h2>
+      <p>
+        Upstream <code>pallets/flask</code> only has a few open items, so a scheduled drip keeps the fork supplied with fresh demo inputs through Dec 28.
+      </p>
+      <div class="timeline">
+        <div class="step">
+          <div class="head"><span class="num">QUEUE</span><h3><code>mirror-queue.json</code></h3></div>
+          <ul>
+            <li>Ordered curated list: 8 real upstream closed PRs whose diffs apply cleanly to fork <code>main</code> and do not touch <code>.github/workflows/*</code> (built-in <code>GITHUB_TOKEN</code> cannot push workflow-file changes), plus 18 synthetic Flask demo issues covering docs fixes, small bug fixes, escalations, out-of-scope requests and slop.</li>
+            <li><code>endDate: "2026-12-28"</code> — script exits cleanly once the UTC date passes it.</li>
+          </ul>
+        </div>
+        <div class="step">
+          <div class="head"><span class="num">SCHEDULE</span><h3><code>.github/workflows/mirror-drip.yml</code></h3></div>
+          <ul>
+            <li><code>cron: "0 6,12,18 * * *"</code> UTC: 06:00 → 1 PR, 12:00 → 1 issue, 18:00 → 1 issue (daily mix: 1 PR + 2 issues when queue has items).</li>
+            <li><code>workflow_dispatch</code> (“Run workflow”): inputs <code>kind=auto|pr|issue</code>, <code>count</code> (default 1) for on-demand demo injection by organizers.</li>
+            <li>Runs in the fork repo with built-in <code>GITHUB_TOKEN</code> (contents/issues/pull-requests write); no extra PAT needed.</li>
+          </ul>
+        </div>
+        <div class="step">
+          <div class="head"><span class="num">MIRROR</span><h3><code>scripts/mirror_next.mjs</code></h3></div>
+          <ul>
+            <li>Dedupe: scans existing fork issues/PRs for hidden markers <code>&lt;!-- nightshift-mirror: &lt;id&gt; --&gt;</code> and PR branches <code>demo-pr-&lt;N&gt;</code>, then picks the next unmirrored item of the requested kind.</li>
+            <li><strong>PR:</strong> fetch upstream PR diff via API → <code>git checkout -B demo-pr-&lt;N&gt; origin/main</code> → <code>git apply --index</code> diff (rejects workflow-file changes) → commit → push branch to fork → create PR via API with marker. Avoids needing workflow-write permission from <code>GITHUB_TOKEN</code>.</li>
+            <li><strong>Issue:</strong> creates the synthetic/upstream issue on the fork with label <code>explain</code> and marker.</li>
+            <li><strong>Dispatch:</strong> because items created with <code>GITHUB_TOKEN</code> don't trigger new workflows directly, the script POSTs <code>/dispatches</code> with <code>mirror-pr</code> or <code>mirror-issue</code> and <code>client_payload.number</code>. <code>pr-review-video.yml</code> / <code>issue-fix-video.yml</code> accept those <code>repository_dispatch</code> events.</li>
+          </ul>
+        </div>
+        <div class="step gate">
+          <div class="head"><span class="num">LABELS</span><h3>No double-processing with Night Shift</h3></div>
+          <ul>
+            <li><code>issue-fix-video.yml</code> stays triggered by label <code>explain</code> (and <code>/explain-video</code>).</li>
+            <li>Night Shift now scans <code>shift.scanLabels = ["nightshift"]</code> (instead of <code>explain</code>), so mirrored issues are processed once by the event workflow; add label <code>nightshift</code> to route an issue through Night Shift instead.</li>
+          </ul>
+        </div>
+      </div>
+      <pre><code># On-demand mirror from your machine (dry-run first)
+node scripts/mirror_next.mjs --kind pr --count 1 --dry-run
+# or trigger the workflow: Actions → "Mirror Drip (Dec 20-28)" → Run workflow (kind=auto|pr|issue, count=1)</code></pre>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="branching">
+      <h2>Decision branches (quick reference)</h2>
+      <div class="branch">
+        <div class="row">
+          <div><span class="pill red">Triage refuses</span><br><span class="small muted">quarantine_slop · wontfix_out_of_scope · escalate_human</span></div>
+          <div>Steps 3–4 skipped. Step 5 builds a concise 4-scene triage storyboard (Decision → Key Evidence → Why This Decision → Next Step), renders the normal video filename, uploads asset, posts comment with decision/confidence/evidence/rationale. Status <code>completed</code>; activity recorded as <code>issue-escalation</code> or <code>issue-refusal</code> (no fix attempted).</div>
+        </div>
+        <div class="row">
+          <div><span class="pill purple">Advocate / Skeptic disagree or risk &gt; low</span></div>
+          <div>Issue triage result becomes <code>escalate_human</code> with reasons appended to evidence; same skip-to-publish path as refusal.</div>
+        </div>
+        <div class="row">
+          <div><span class="pill amber">pytest fails or Sonar ERROR (issue fix)</span></div>
+          <div>One retry: exact failure output fed back to agent on the same branch; if still failing ⇒ <code>aborted_gate_failed</code>. Draft PR stays draft; comment and video explain the failure honestly.</div>
+        </div>
+        <div class="row">
+          <div><span class="pill blue">Sonar NONE/404 after timeout</span></div>
+          <div><code>skipped_no_analysis</code> (or <code>skipped_not_configured</code> if token/key missing). Not treated as failure unless <code>sonar.required: true</code>.</div>
+        </div>
+        <div class="row">
+          <div><span class="pill blue">Budget exhausted</span></div>
+          <div>Night shift: triage-proceed item is recorded as <code>skipped_budget</code>, no agent call, no comment/video, budget unchanged. Next tick moves to the next unprocessed issue.</div>
+        </div>
+        <div class="row">
+          <div><span class="pill purple">LLM / agent model 429/402/404/timeout/empty content</span></div>
+          <div>Logs <code>[FALLBACK] &lt;model&gt; -&gt; &lt;next&gt;</code> and tries the next model in that role's hierarchy (provider-specific lists for OpenCode/Tirion, ending at <code>models.fallback</code>).</div>
+        </div>
+        <div class="row">
+          <div><span class="pill pink">HyperFrames lint/check fails</span></div>
+          <div>Video module rewrites <code>index.html</code> with the minimal safe template (no gradients/code blocks, fewer bullets) and re-lints/re-checks before rendering. If <code>check</code> is unknown to the CLI, it logs a warning and proceeds.</div>
+        </div>
+        <div class="row">
+          <div><span class="pill green">Re-run on PR synchronize / slash command</span></div>
+          <div>New run (same default run id <code>pr-&lt;N&gt;</code>, fresh state) re-renders video, replaces release asset with same name, and PATCHes the existing marked bot comment instead of creating another.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="artifacts">
+      <h2>What appears where</h2>
+      <table>
+        <thead><tr><th>Artifact</th><th>Path / location</th><th>Written by</th></tr></thead>
+        <tbody>
+          <tr><td>Run checkpoints</td><td><code>checkpoints/&lt;run-id&gt;.json</code></td><td><code>src/checkpoint.mjs</code> after every step</td></tr>
+          <tr><td>Night shift state</td><td><code>checkpoints/night-shift-state.json</code></td><td><code>runNightShiftTick()</code></td></tr>
+          <tr><td>Timestamped log</td><td><code>runs/night-shift.log</code></td><td><code>src/logger.mjs</code> (append-only)</td></tr>
+          <tr><td>PR video (local)</td><td><code>reports/pr-review.mp4</code></td><td>Step 5 HyperFrames render</td></tr>
+          <tr><td>Issue video (local)</td><td><code>reports/issue-fix-overview.mp4</code></td><td>Step 5 HyperFrames render</td></tr>
+          <tr><td>Morning report</td><td><code>reports/morning-report-&lt;date&gt;.md</code></td><td><code>src/reporter.mjs</code></td></tr>
+          <tr><td>Morning briefing video</td><td><code>reports/morning-briefing-&lt;date&gt;.mp4</code></td><td><code>src/reporter.mjs</code></td></tr>
+          <tr><td>Release assets</td><td>GitHub Release tag <code>video-previews</code>: <code>pr-&lt;N&gt;-review.mp4</code>, <code>issue-&lt;N&gt;-fix-overview.mp4</code>, <code>morning-briefing-&lt;date&gt;.mp4</code></td><td><code>publishers/github.mjs</code></td></tr>
+          <tr><td>PR/issue comments</td><td>Marked with <code>&lt;!-- nightshift:pr-review --&gt;</code> / <code>&lt;!-- nightshift:issue-fix --&gt;</code></td><td><code>publishers/github.mjs</code></td></tr>
+          <tr><td>Daily activity data</td><td><code>activity/YYYY-MM-DD.json</code>, <code>activity/index.json</code></td><td><code>src/activity.mjs</code> (local + Contents API sync)</td></tr>
+          <tr><td>Daily activity site</td><td><code>https://forkedroads.github.io/flask/</code> (home, <code>days/&lt;date&gt;.html</code>, <code>archive.html</code>, <code>videos.html</code>, inline <code>videos/*.mp4</code> + <code>media/*.jpg</code>)</td><td><code>src/site/build.mjs</code> + <code>.github/workflows/pages.yml</code></td></tr>
+          <tr><td>Workflow artifacts</td><td><code>pr-&lt;N&gt;-overview-video</code>, <code>issue-&lt;N&gt;-explainer-video</code> (reports/*.mp4)</td><td>workflow <code>upload-artifact@v4</code></td></tr>
+          <tr><td>Draft PR branch</td><td><code>nightshift/issue-&lt;N&gt;</code> → default branch, <code>draft: true</code></td><td>provider <code>solveIssue()</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="knobs">
+      <h2>Where to adjust things (before running)</h2>
+      <table>
+        <thead><tr><th>Want to change…</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>Coding-agent CLI</td><td><code>nightshift.config.json → provider</code> (<code>"opencode"</code> | <code>"tirion"</code>), or workflow env <code>AGENT_PROVIDER</code></td></tr>
+          <tr><td>Triage LLM backend</td><td><code>llm.backend</code> (<code>"omega"</code> default | <code>"openrouter"</code> direct HTTP), or env <code>LLM_BACKEND</code></td></tr>
+          <tr><td>Model choices / fallback order</td><td><code>models.triage.fast|deep|skeptic</code>, <code>models.codingAgent</code>, <code>models.fallback</code>, provider-specific <code>providers.opencode.models</code> / <code>providers.tirion.models</code>; env overrides <code>TRIAGE_FAST_MODELS</code>, <code>TRIAGE_DEEP_MODELS</code>, <code>TRIAGE_SKEPTIC_MODELS</code>, <code>CODE_AGENT_MODELS</code>, <code>FALLBACK_MODEL</code></td></tr>
+          <tr><td>Tirion / OpenCode flags &amp; timeout</td><td><code>providers.opencode.bin|args|models|timeoutMs</code> (<code>run --standalone --auto --model {model} {prompt}</code>), <code>providers.tirion.bin|args|env|models|timeoutMs</code> (<code>--prompt {prompt} ... --build-base-model {model}</code>, env <code>TIRION_BUILD_PROVIDER_PROFILE=openrouter</code>)</td></tr>
+          <tr><td>Activity site data / Pages</td><td><code>activity.dir</code> / env <code>ACTIVITY_DIR</code>; Pages workflow triggers and build in <code>.github/workflows/pages.yml</code>; site templates/styles in <code>src/site/build.mjs</code></td></tr>
+          <tr><td>Night shift scan labels / pacing / fix cap</td><td><code>shift.scanLabels</code> (default <code>["nightshift"]</code>; <code>explain</code> is reserved for the issue-fix workflow), <code>shift.maxFixesPerShift</code>, <code>shift.intervalMinutes</code>, <code>shift.durationHours</code></td></tr>
+          <tr><td>Mirror drip queue / schedule</td><td><code>mirror-queue.json</code> (items + <code>endDate</code>), <code>scripts/mirror_next.mjs</code>, <code>.github/workflows/mirror-drip.yml</code> (cron + manual dispatch)</td></tr>
+          <tr><td>Sonar polling / strictness</td><td><code>sonar.pollIntervalMs</code>, <code>sonar.pollTimeoutMs</code>, <code>sonar.required</code>, <code>sonar.host</code></td></tr>
+          <tr><td>Storyboard duration window</td><td><code>video.targetMinSec</code> (30), <code>video.targetMaxSec</code> (45); prompts request 4 scenes × 6–12 s</td></tr>
+          <tr><td>Truncation / pytest command</td><td><code>limits.maxDiffChars</code>, <code>limits.maxIssueBodyChars</code>, <code>limits.maxFiles</code>, <code>limits.pytestCommand</code> (default <code>["pytest","-q"]</code>), <code>limits.pytestTimeoutMs</code></td></tr>
+          <tr><td>Output directories</td><td><code>paths.checkpoints|runs|reports</code> or env <code>CHECKPOINT_DIR</code>, <code>RUNS_DIR</code>, <code>REPORTS_DIR</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============================================================= -->
+    <section id="prereqs-accounts">
+      <h2>Set the stage — accounts &amp; projects to create</h2>
+      <p>Everything in this stack has a $0 path. You need these four accounts/services:</p>
+      <div class="grid two">
+        <div class="card">
+          <h4>1. GitHub account + fork</h4>
+          <ul>
+            <li>Fork <code>pallets/flask</code> → <code>&lt;you&gt;/flask</code> (public).</li>
+            <li>Enable <strong>Issues</strong> and <strong>Actions</strong> on the fork.</li>
+            <li>Delete/disable upstream Flask workflows on your fork's <code>main</code> so demo PRs don't run 15 unrelated CI jobs.</li>
+            <li>Copy this project's <code>src/</code>, <code>contracts/</code>, <code>package.json</code>, <code>package-lock.json</code>, <code>nightshift.config.json</code>, <code>scripts/</code>, <code>activity/</code>, <code>RUNNING_LOG.md</code>, and <code>.github/workflows/*.yml</code> into the fork (or keep them in a separate repo and use the mirror scripts + PAT — simplest is directly in the fork).</li>
+            <li><strong>Settings → Actions → General → Workflow permissions:</strong> allow GitHub Actions to create and approve pull requests (needed for Draft PR creation).</li>
+            <li><strong>Settings → Pages → Build and deployment:</strong> Source = <strong>GitHub Actions</strong> (for the daily activity site).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>2. OpenRouter account</h4>
+          <ul>
+            <li>Sign up at openrouter.ai, create an API key (<code>sk-or-v1-…</code>).</li>
+            <li>Settings → Privacy (https://openrouter.ai/settings/privacy) → enable <em>“Allow free endpoints that train on request data”</em> (only use public repos).</li>
+            <li>Free tier limits: 20 RPM / 50 requests/day; optional one-time $10 raises to 1 000/day while <code>:free</code> models stay $0/token.</li>
+            <li>Before running, confirm the configured free slugs still exist in openrouter.ai/collections/free-models. Defaults: triage fast/deep/skeptic use <code>nvidia/nemotron-3.5-lightning:free</code> → <code>nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free</code> → <code>recursive/flint-v1.1:free</code>; fallback <code>nano-omni</code>; OpenCode coding agent uses <code>openrouter/nvidia/nemotron-3.5-lightning:free</code> → <code>openrouter/recursive/flint-v1.1:free</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>3. SonarQube Cloud account</h4>
+          <ul>
+            <li>Sign in at sonarcloud.io with GitHub.</li>
+            <li>Import the public fork (<code>&lt;you&gt;/flask</code>), keep the default “Sonar way” Quality Gate unmodified.</li>
+            <li>Enable <strong>Automatic Analysis</strong> (Administration → Analysis Method → GitHub Actions/Automatic) so PRs get analyzed without running sonar-scanner in our workflows.</li>
+            <li>Generate a token (My Account → Security → Generate Tokens); note <code>SONAR_ORG</code> and <code>SONAR_PROJECT_KEY</code> (e.g. <code>alice_flask</code>).</li>
+            <li>If the default gate requires coverage on new code, add a coverage report later (lcov/c8 + sonar-project.properties) — otherwise coverage will be missing.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>4. CLIs (no account needed)</h4>
+          <ul>
+            <li><strong>Omega CLI</strong> (<code>@future-agi/omega</code>) — default triage backend. Installed by workflows; install locally with <code>npm i -g @future-agi/omega</code>. No account required for CLI + OpenRouter key.</li>
+            <li><strong>OpenCode CLI</strong> (<code>@opencode/cli</code>) — coding agent for GitHub Actions mode. Installed by workflows; local: <code>npm i -g @opencode/cli</code>.</li>
+            <li><strong>Tirion CLI</strong> — coding agent for Night Shift mode. Install via the tirion install script; inside the repo run <code>tirion</code> → <code>/config vortex</code> to wire SonarQube.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="prereqs-github">
+      <h2>GitHub fork setup details</h2>
+      <ul class="checklist">
+        <li>Fork <code>pallets/flask</code> to your personal account (<code>&lt;you&gt;/flask</code>).</li>
+        <li>Settings → Features → enable <strong>Issues</strong>.</li>
+        <li>Actions tab → click “I understand my workflows, go ahead and enable them”.</li>
+        <li>On fork's <code>main</code>, remove Flask's upstream <code>.github/workflows/*.yaml</code> files to avoid unrelated CI runs.</li>
+        <li>Add this project's workflows: <code>pr-review-video.yml</code>, <code>issue-fix-video.yml</code>, <code>night-shift-cron.yml</code>, and <code>pages.yml</code>. Pipeline workflows declare <code>contents: write</code>, <code>pull-requests: write</code>, <code>issues: write</code>; <code>pages.yml</code> uses <code>pages: write</code> and <code>id-token: write</code>.</li>
+        <li>Settings → Actions → General → Workflow permissions → enable <strong>Allow GitHub Actions to create and approve pull requests</strong> (required for Draft PR creation).</li>
+        <li>Settings → Pages → Build and deployment → Source = <strong>GitHub Actions</strong> (serves the daily activity site at <code>https://&lt;you&gt;.github.io/flask/</code>).</li>
+        <li>Create a <strong>fine-grained PAT</strong> scoped only to <code>&lt;you&gt;/flask</code> with Read/Write on <code>Contents</code>, <code>Issues</code>, <code>Pull requests</code> — needed by <code>scripts/mirror_issue.py</code> (and cross-repo mirroring). Inside Actions on the same repo the built-in <code>GITHUB_TOKEN</code> is enough.</li>
+        <li>Clone your fork locally, add upstream remote if not present: <code>git remote add upstream https://github.com/pallets/flask.git</code> (mirror_pr.sh does this automatically).</li>
+        <li>Ensure Actions can push commits to the branch in the night-shift commit step (no restrictive branch protection, or allow the bot).</li>
+      </ul>
+      <div class="callout warn">
+        <strong>Never target <code>pallets/*</code>.</strong> Both mirror scripts abort on <code>pallets</code>, and
+        <code>src/config.mjs</code> throws <code>SAFETY ABORT</code> if <code>TARGET_REPO</code> starts with <code>pallets/</code>.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="prereqs-sonar">
+      <h2>SonarQube Cloud setup details</h2>
+      <ol>
+        <li>Sign up / sign in at <a href="https://sonarcloud.io">sonarcloud.io</a> with GitHub.</li>
+        <li>Create an organization if prompted (bound to your GitHub account), note its key → <code>SONAR_ORG</code>.</li>
+        <li>Import repository <code>&lt;you&gt;/flask</code>; note the project key (usually <code>&lt;you&gt;_flask</code>) → <code>SONAR_PROJECT_KEY</code>.</li>
+        <li>Keep the default <strong>Sonar way</strong> Quality Gate unchanged.</li>
+        <li>Administration → Analysis Method → enable <strong>Automatic Analysis</strong> (SonarCloud analyses PRs automatically; our gatekeeper only reads results).</li>
+        <li>My Account → Security → Generate Token → <code>SONAR_TOKEN</code>.</li>
+        <li>Optional: if you want coverage conditions to pass, add coverage generation in CI and a <code>sonar-project.properties</code>; otherwise the gate may report missing coverage.</li>
+      </ol>
+      <p class="small muted">Gatekeeper API used: <code>GET https://sonarcloud.io/api/qualitygates/project_status?projectKey=…&amp;pullRequest=N</code> with <code>Authorization: Bearer &lt;SONAR_TOKEN&gt;</code>.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="prereqs-openrouter">
+      <h2>OpenRouter setup details</h2>
+      <ol>
+        <li>Create account at <a href="https://openrouter.ai">openrouter.ai</a> → create API key.</li>
+        <li>Open <a href="https://openrouter.ai/settings/privacy">Settings → Privacy</a> and enable <em>“Allow free endpoints that train on request data”</em> (only public repo content is sent).</li>
+        <li>Check current free models at <a href="https://openrouter.ai/collections/free-models">openrouter.ai/collections/free-models</a>. Defaults in <code>nightshift.config.json</code>:
+          <ul>
+            <li>triage fast: <code>openrouter:nvidia/nemotron-3.5-lightning:free</code> → <code>nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free</code></li>
+            <li>triage deep/skeptic: <code>nvidia/nemotron-3.5-lightning:free</code> → <code>nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free</code> → <code>recursive/flint-v1.1:free</code></li>
+            <li>coding agent (OpenCode provider): <code>openrouter/nvidia/nemotron-3.5-lightning:free</code> → <code>openrouter/recursive/flint-v1.1:free</code></li>
+            <li>coding agent (Tirion provider): <code>openrouter/recursive/flint-v1.1:free</code></li>
+            <li>fallback: <code>openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free</code></li>
+          </ul>
+        </li>
+        <li>If a slug is dead or rate-limited, edit the hierarchy in <code>nightshift.config.json</code> (including <code>providers.opencode.models</code> / <code>providers.tirion.models</code>) or set <code>TRIAGE_*_MODELS</code> / <code>CODE_AGENT_MODELS</code> env overrides.</li>
+      </ol>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="prereqs-secrets">
+      <h2>Repository secrets to add</h2>
+      <p>Repo → Settings → Secrets and variables → Actions → New repository secret:</p>
+      <table>
+        <thead><tr><th>Secret</th><th>Used by</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>OPENROUTER_API_KEY</code></td><td>Omega backend + OpenRouter backend</td><td><code>sk-or-v1-…</code></td></tr>
+          <tr><td><code>SONAR_TOKEN</code></td><td>Gatekeeper API auth</td><td>SonarCloud token</td></tr>
+          <tr><td><code>SONAR_ORG</code></td><td>Workflow env</td><td>Org key (not used by project_status endpoint but passed through)</td></tr>
+          <tr><td><code>SONAR_PROJECT_KEY</code></td><td>Gatekeeper</td><td>e.g. <code>alice_flask</code></td></tr>
+        </tbody>
+      </table>
+      <p><code>GITHUB_TOKEN</code> is provided automatically by Actions. <code>TARGET_REPO</code> is set from <code>${{ github.repository }}</code> in workflows; set it in local <code>.env</code> for local runs.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="prereqs-local">
+      <h2>Local tooling (for local runs and preflight)</h2>
+      <ul class="checklist">
+        <li><strong>Node.js 22.19+</strong> (satisfies Omega's &gt;=22.18 and HyperFrames' &gt;=22.19)</li>
+        <li><strong>Python 3.11+</strong> (workflows use 3.12) + <code>pytest</code> and <code>asgiref</code> installed in the target repo env (workflows run <code>pip install -e . pytest asgiref</code> so Flask async tests pass)</li>
+        <li><strong>FFmpeg + FFprobe</strong> — <code>sudo apt-get install -y ffmpeg</code> (Ubuntu) / <code>brew install ffmpeg</code> (macOS)</li>
+        <li><strong>Chrome/Chromium</strong> for HyperFrames render (check with <code>npx hyperframes doctor</code>; HyperFrames has a bundled browser manager: <code>npx hyperframes browser</code>)</li>
+        <li>Run <code>npm install</code> in this project (installs pinned <code>hyperframes@0.10.52</code>)</li>
+        <li><code>npm i -g @future-agi/omega</code> (default triage backend)</li>
+        <li><code>npm i -g @opencode/cli</code> (GitHub Actions / opencode mode)</li>
+        <li>Tirion CLI via its install script (Night Shift mode), <code>tirion auth set openrouter &lt; keys/openrouter</code>, and <code>tirion</code> → <code>/config vortex</code> to wire SonarQube</li>
+        <li><code>npm test</code> → 38 tests should pass (<code>pipeline.test.mjs</code> + <code>site.test.mjs</code> + <code>mirror.test.mjs</code>)</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="prereqs-config">
+      <h2>Config &amp; local <code>.env</code></h2>
+      <p>
+        Commit <code>nightshift.config.json</code> (already in repo) and only override what differs per environment.
+        For local runs create <code>.env</code> (gitignored) based on <code>.env.example</code>:
+      </p>
+      <pre><code>AGENT_PROVIDER=opencode
+LLM_BACKEND=openrouter            # direct HTTP triage (workflows use this); "omega" also available
+TARGET_REPO=alice/flask
+GITHUB_TOKEN=github_pat_…          # fine-grained PAT: Contents/Issues/PRs RW on alice/flask
+OPENROUTER_API_KEY=sk-or-v1-…
+SONAR_TOKEN=sqp_…
+SONAR_ORG=your-sonar-org
+SONAR_PROJECT_KEY=alice_flask
+
+# optional overrides
+# TRIAGE_FAST_MODELS=openrouter:nvidia/nemotron-3.5-lightning:free,openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+# CODE_AGENT_MODELS=openrouter/nvidia/nemotron-3.5-lightning:free,openrouter/recursive/flint-v1.1:free
+# ACTIVITY_DIR=activity
+# MAX_FIXES_PER_SHIFT=2
+# SONAR_REQUIRED=false</code></pre>
+      <p>Then run locally with your env loaded, e.g. <code>node --env-file=.env src/shift.mjs run-once --type pr --number 6000</code>.</p>
+      <div class="callout">
+        <strong>Workflow env is intentionally minimal:</strong> workflows pass only <code>AGENT_PROVIDER</code>, <code>LLM_BACKEND=openrouter</code>, secrets, <code>TARGET_REPO</code>, <code>PR_NUMBER</code>/<code>ISSUE_NUMBER</code>, <code>MAX_FIXES_PER_SHIFT</code>, and <code>GENERATE_REPORT</code>. Model hierarchies and other settings come from <code>nightshift.config.json</code>.
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="prereqs-checklist">
+      <h2>Master checklist before the first demo run</h2>
+      <h4>Stage the repos &amp; accounts</h4>
+      <ul class="checklist">
+        <li>Fork <code>pallets/flask</code> → <code>&lt;you&gt;/flask</code>; enable Issues + Actions; clear upstream workflows.</li>
+        <li>Copy NightShift code + workflows (including <code>pages.yml</code>) + <code>nightshift.config.json</code> + <code>activity/</code> + <code>RUNNING_LOG.md</code> into fork <code>main</code>.</li>
+        <li>Enable “Allow GitHub Actions to create and approve pull requests” and set Pages source = GitHub Actions.</li>
+        <li>Create OpenRouter key and enable “Allow free endpoints that train on request data” in privacy settings.</li>
+        <li>Create SonarCloud project for the fork, enable Automatic Analysis, keep default gate, generate token.</li>
+        <li>Add secrets: <code>OPENROUTER_API_KEY</code>, <code>SONAR_TOKEN</code>, <code>SONAR_ORG</code>, <code>SONAR_PROJECT_KEY</code>.</li>
+        <li>Create fine-grained PAT for mirror scripts (<code>Contents</code>, <code>Issues</code>, <code>Pull requests</code> RW).</li>
+      </ul>
+      <h4>Verify tooling locally</h4>
+      <ul class="checklist">
+        <li><code>node -v</code> ≥ 22.19, <code>npm install</code>, <code>npm test</code> green (38 tests).</li>
+        <li><code>npx hyperframes doctor</code> sees Chrome + FFmpeg/FFprobe; try a tiny sample render.</li>
+        <li><code>omega --version</code>, <code>opencode --version</code> (and <code>tirion --version</code> if using Night Shift).</li>
+        <li>Run one local <code>run-once --type pr --number &lt;small PR&gt;</code> with <code>.env</code> to validate credentials.</li>
+      </ul>
+      <h4>Rehearse the demo order</h4>
+      <ul class="checklist">
+        <li>Mirror a compact open PR → confirm comment + <code>pr-&lt;N&gt;-review.mp4</code>.</li>
+        <li>Mirror a small bug issue with label <code>explain</code> → confirm Draft PR + tests + gate + <code>issue-&lt;N&gt;-fix-overview.mp4</code>.</li>
+        <li>Mirror a complex issue → confirm Advocate/Skeptic escalation comment + triage video (no Draft PR).</li>
+        <li>Run crash drill: <code>PAUSE_FOR_DRILL=1 … --run-id drill</code> then <code>resume drill</code> → verify <code>[SKIP] collect/triage</code>.</li>
+        <li>Dispatch night-shift with <code>generate_report=true</code> → inspect <code>reports/morning-report-&lt;date&gt;.md</code> + <code>morning-briefing-&lt;date&gt;.mp4</code> and <code>Total Cost: $0.00</code>.</li>
+        <li>Check the daily site at <code>https://&lt;you&gt;.github.io/flask/</code>: home stats, day page sections (Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused / Night Shift / Project Changes / Morning Report), inline videos play, archive lists all days.</li>
+        <li>Test the mirror drip: run <code>node scripts/mirror_next.mjs --kind pr --dry-run</code>; trigger Actions → “Mirror Drip (Dec 20-28)” with <code>kind=issue count=1</code> and confirm the mirrored item triggers the pipeline and updates the daily site.</li>
+      </ul>
+    </section>
+
+    <div class="footer">
+      Generated from the implemented NightShift Unified codebase (<code>src/</code>, <code>nightshift.config.json</code>, workflows, tests, activity site).
+      Open this file directly in a browser — no external assets or server required.
+      Live daily site: <a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">forkedroads.github.io/flask</a> · Running log: <code>RUNNING_LOG.md</code>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Lightweight scroll-spy for the sidebar.
+  const links = [...document.querySelectorAll('nav.side a[href^="#"]')];
+  const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const setActive = () => {
+    const y = window.scrollY + 140;
+    let current = null;
+    for (const el of targets) {
+      if (el.offsetTop <= y) current = el;
+    }
+    links.forEach((a) => a.classList.toggle("active", current && a.getAttribute("href") === `#${current.id}`));
+  };
+  window.addEventListener("scroll", setActive, { passive: true });
+  setActive();
+</script>
+</body>
+</html>

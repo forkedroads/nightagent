@@ -1,0 +1,66 @@
+name: Deploy Daily Activity Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "activity/**"
+      - "src/site/**"
+      - "src/activity.mjs"
+      - "RUNNING_LOG.md"
+      - "reports/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/pages.yml"
+  repository_dispatch:
+    types: [activity-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.19+
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+
+      - name: Install FFmpeg (video posters)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build daily activity site
+        run: node src/site/build.mjs --out _site
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

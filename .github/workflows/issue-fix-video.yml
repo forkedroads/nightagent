@@ -1,0 +1,69 @@
+name: Issue Explainer + Draft PR + HyperFrames Video
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  repository_dispatch:
+    types: [mirror-issue]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  issue-fix-video:
+    if: >
+      (github.event_name == 'issues' && github.event.label.name == 'explain') ||
+      (github.event_name == 'repository_dispatch' && github.event.action == 'mirror-issue') ||
+      (github.event_name == 'issue_comment' && !github.event.issue.pull_request && contains(github.event.comment.body, '/explain-video'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22.19+ & Python 3.12
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg, pytest, OpenCode CLI & Omega CLI
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -e . pytest asgiref
+          npm ci || npm install
+          npm install -g @opencode/cli @future-agi/omega
+
+      - name: Run Unified 5-Step Pipeline (Issue Explain/Fix + Draft PR + MP4)
+        env:
+          AGENT_PROVIDER: opencode
+          LLM_BACKEND: openrouter
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_REPO: ${{ github.repository }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORG: ${{ secrets.SONAR_ORG }}
+          SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.client_payload.number }}
+        run: |
+          node src/shift.mjs run-once --type issue --number "$ISSUE_NUMBER"
+
+      - name: Upload Issue Explainer Video Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-${{ github.event.issue.number }}-explainer-video
+          path: reports/*.mp4
+          retention-days: 14
+          if-no-files-found: warn

@@ -1,0 +1,18 @@
+{
+  "name": "nightshift-unified",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified PR/Issue agent pipeline with local HyperFrames video overviews",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "shift": "node src/shift.mjs",
+    "build:site": "node src/site/build.mjs"
+  },
+  "devDependencies": {
+    "hyperframes": "0.10.52"
+  }
+}

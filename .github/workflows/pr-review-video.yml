@@ -1,0 +1,65 @@
+name: PR Code Review + HyperFrames Video Overview
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+  issue_comment:
+    types: [created]
+  repository_dispatch:
+    types: [mirror-pr]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  pr-review-video:
+    if: >
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'repository_dispatch' && github.event.action == 'mirror-pr') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '/review-video'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22.19+ (Omega + HyperFrames)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+
+      - name: Install FFmpeg (for $0 local HyperFrames MP4 render)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install project dependencies, OpenCode CLI & Omega CLI
+        run: |
+          npm ci || npm install
+          npm install -g @opencode/cli @future-agi/omega
+
+      - name: Run Unified 5-Step Pipeline (PR Review + HyperFrames MP4)
+        env:
+          AGENT_PROVIDER: opencode
+          LLM_BACKEND: openrouter
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_REPO: ${{ github.repository }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORG: ${{ secrets.SONAR_ORG }}
+          SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || github.event.client_payload.number }}
+        run: |
+          node src/shift.mjs run-once --type pr --number "$PR_NUMBER"
+
+      - name: Upload Video Overview Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-${{ github.event.pull_request.number || github.event.issue.number }}-overview-video
+          path: reports/*.mp4
+          retention-days: 14
+          if-no-files-found: warn

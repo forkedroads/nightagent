@@ -1,0 +1,77 @@
+name: Night Shift Scheduled Tick (Omega + Tirion + SonarQube)
+
+on:
+  schedule:
+    # Runs every 45 minutes (~8-9 ticks across a 6+ hour overnight shift)
+    - cron: "*/45 * * * *"
+  workflow_dispatch:
+    inputs:
+      generate_report:
+        description: "Generate final Morning Report + briefing MP4 on this tick"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  night-shift-tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22.19+ & Python 3.12
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg, pytest, Omega & Tirion
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -e . pytest asgiref
+          npm ci || npm install
+          npm install -g @future-agi/omega
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Tirion OpenRouter credentials
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          printf '%s' "$OPENROUTER_API_KEY" | tirion auth set openrouter --json > /dev/null
+
+      - name: Run Single Night Shift Tick (Persists checkpoints/ & runs/)
+        env:
+          AGENT_PROVIDER: tirion
+          LLM_BACKEND: openrouter
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_REPO: ${{ github.repository }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORG: ${{ secrets.SONAR_ORG }}
+          SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
+          MAX_FIXES_PER_SHIFT: "2"
+          GENERATE_REPORT: ${{ github.event.inputs.generate_report || 'false' }}
+        run: |
+          node src/shift.mjs night-shift --tick
+
+      - name: Commit updated checkpoints, runs/night-shift.log & reports
+        run: |
+          git config user.name "nightshift-bot"
+          git config user.email "nightshift-bot@users.noreply.github.com"
+          git add checkpoints/ runs/ reports/ || true
+          git diff --cached --quiet || git commit -m "chore(nightshift): update shift log & checkpoints [skip ci]"
+          git pull --rebase origin main || true
+          git push origin HEAD

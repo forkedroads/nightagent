@@ -1,0 +1,60 @@
+name: Mirror Drip (Dec 20-28)
+
+on:
+  schedule:
+    # 06:00 UTC -> 1 PR, 12:00 UTC -> 1 issue, 18:00 UTC -> 1 issue (daily mix)
+    - cron: "0 6,12,18 * * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "Item kind to mirror (auto = next unmirrored in queue order)"
+        type: choice
+        options: [auto, pr, issue]
+        default: auto
+      count:
+        description: "How many items to mirror in this run"
+        default: "1"
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22.19+
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+
+      - name: Configure git identity
+        run: |
+          git config user.name "nightshift-bot"
+          git config user.email "nightshift-bot@users.noreply.github.com"
+
+      - name: Mirror next queued item(s)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_REPO: ${{ github.repository }}
+          MIRROR_DISPATCH: "true"
+          INPUT_KIND: ${{ github.event.inputs.kind || 'auto' }}
+          INPUT_COUNT: ${{ github.event.inputs.count || '1' }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" = "06" ]; then KIND="pr"; else KIND="issue"; fi
+            COUNT=1
+          else
+            KIND="$INPUT_KIND"
+            COUNT="$INPUT_COUNT"
+          fi
+          echo "Mirror drip: kind=$KIND count=$COUNT"
+          node scripts/mirror_next.mjs --kind "$KIND" --count "$COUNT"
