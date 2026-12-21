@@ -12,6 +12,8 @@
 - **Fork:** https://github.com/forkedroads/flask
 - **Tests:** `npm test` → 38/38 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs` + `tests/mirror.test.mjs`)
 - **Mirror drip (Dec 20–28):** `mirror-queue.json` (9 upstream PRs + 18 synthetic issues), `scripts/mirror_next.mjs`, `.github/workflows/mirror-drip.yml` (`0 6,12,18 * * *` UTC + manual dispatch, ends 2026-12-28); Night Shift scans `shift.scanLabels=["nightshift"]` so `explain` stays reserved for issue-fix workflow
+- **Project repo:** https://github.com/forkedroads/nightagent (public; Actions disabled; static docs served by GitHub Pages from `main` `/docs`)
+- **Project docs:** https://forkedroads.github.io/nightagent/ and https://forkedroads.github.io/nightagent/nightshift-e2e.html
 - **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; day pages split into Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused — No Fix Attempted / Night Shift / Project Changes / Morning Report snapshot; videos inlined from `video-previews` release at build time as `video/mp4`)
 - **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
 - **Coding agent in workflows:** OpenCode v2 (`@opencode/cli`, `--standalone --auto`) with OpenRouter free models; Tirion configured for Night Shift mode
@@ -33,6 +35,11 @@
 ---
 
 ## Log
+
+### 2026-12-21 — Project repo made public; docs moved to nightagent GitHub Pages
+- Made `forkedroads/nightagent` public and enabled GitHub Pages from branch `main` / `docs` (legacy branch build; GitHub Actions remain disabled on this repo so scheduled workflows don't run there).
+- Live project docs: https://forkedroads.github.io/nightagent/ (landing) and https://forkedroads.github.io/nightagent/nightshift-e2e.html (walkthrough); README/DEMO_GUIDE links updated.
+- Removed the static docs publishing from the flask fork (`nightshift-docs/` deleted, `src/site/build.mjs` docs copy/nav links and `pages.yml` docs paths reverted); the fork Pages site remains dedicated to the daily Night Shift activity site.
 
 ### 2026-12-21 — Static docs published on GitHub Pages
 - Private repo `forkedroads/nightagent` cannot use GitHub Pages on the current plan (`422 Your current plan does not support GitHub Pages for this repository`), so static docs are published alongside the daily site on the public fork Pages.

@@ -367,8 +367,4 @@ test("site build: generates home, day pages, archive, videos, data, reports and 
   assert.match(videosHtml, /src="videos\/pr-1-review\.mp4"/);
   const dataIndex = JSON.parse(fs.readFileSync(path.join(outDir, "data", "index.json"), "utf8"));
   assert.equal(dataIndex.days.length, 2);
-  assert.ok(fs.existsSync(path.join(outDir, "landing.html")));
-  assert.ok(fs.existsSync(path.join(outDir, "nightshift-e2e.html")));
-  assert.match(indexHtml, /href="landing\.html"/);
-  assert.match(indexHtml, /href="nightshift-e2e\.html"/);
 });

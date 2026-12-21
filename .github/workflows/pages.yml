@@ -7,8 +7,6 @@ on:
       - "activity/**"
       - "src/site/**"
       - "src/activity.mjs"
-      - "nightshift-docs/**"
-      - "docs/**"
       - "RUNNING_LOG.md"
       - "reports/**"
       - "package.json"

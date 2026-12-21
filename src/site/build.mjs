@@ -98,8 +98,6 @@ function layout({ title, active = "home", prefix = "", body, repo = "forkedroads
         <a href="${prefix}index.html" class="${active === "home" ? "active" : ""}">Home</a>
         <a href="${prefix}archive.html" class="${active === "archive" ? "active" : ""}">All Days</a>
         <a href="${prefix}videos.html" class="${active === "videos" ? "active" : ""}">Videos</a>
-        <a href="${prefix}landing.html">Landing</a>
-        <a href="${prefix}nightshift-e2e.html">Walkthrough</a>
         <a href="https://github.com/${escapeHtml(repo)}" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -447,7 +445,6 @@ export async function buildSite({
   outDir = "_site",
   reportsDir = "reports",
   runningLogPath = "RUNNING_LOG.md",
-  docsDir,
   repo = "forkedroads/flask",
   fetchImpl = fetch,
   fsImpl = fs,
@@ -528,29 +525,7 @@ export async function buildSite({
     fsImpl.writeFileSync(path.join(outDir, "reports", `morning-report-${date}.md`), report);
   }
 
-  const staticDocsDir =
-    docsDir || (fsImpl.existsSync("nightshift-docs") ? "nightshift-docs" : fsImpl.existsSync("docs") ? "docs" : null);
-  const copiedDocs = [];
-  if (staticDocsDir) {
-    const landingSource = path.join(staticDocsDir, "index.html");
-    if (fsImpl.existsSync(landingSource)) {
-      fsImpl.copyFileSync(landingSource, path.join(outDir, "landing.html"));
-      copiedDocs.push("landing.html");
-    }
-    const walkthroughSource = path.join(staticDocsDir, "nightshift-e2e.html");
-    if (fsImpl.existsSync(walkthroughSource)) {
-      fsImpl.copyFileSync(walkthroughSource, path.join(outDir, "nightshift-e2e.html"));
-      copiedDocs.push("nightshift-e2e.html");
-    }
-  }
-
-  return {
-    outDir,
-    dates: days.map((day) => day.date),
-    videos: [...availableVideos],
-    posters: [...availablePosters],
-    docs: copiedDocs,
-  };
+  return { outDir, dates: days.map((day) => day.date), videos: [...availableVideos], posters: [...availablePosters] };
 }
 
 function parseCliArgs(argv) {
