@@ -39,7 +39,7 @@
 
 ### 2026-12-21 — Automatic daily morning briefing (01:00 UTC, through Dec 28)
 - Added a daily `0 1 * * *` UTC schedule to `.github/workflows/night-shift-cron.yml`; on that trigger the normal 45-min tick is skipped and `node src/shift.mjs morning-briefing` runs for the previous UTC day.
-- New `runMorningBriefing()` in `src/shift.mjs` builds the day summary from `activity/YYYY-MM-DD.json` (`stateFromActivityDay()` in `src/reporter.mjs`), writes `reports/morning-report-<date>.md`, renders/uploads `morning-briefing-<date>.mp4` to the `video-previews` release, and records a `night-shift` activity entry (`buildMorningBriefingActivityEntry()` in `src/activity.mjs`) so it appears in the day page's Night Shift section and report snapshot.
+- New `runMorningBriefing()` in `src/shift.mjs` builds the day summary from `activity/YYYY-MM-DD.json` (`stateFromActivityDay()` in `src/reporter.mjs`), writes `reports/morning-report-<date>.md`, renders/uploads `morning-briefing-<date>.mp4` to the `video-previews` release, and records a `night-shift` activity entry via `buildNightShiftActivityEntry()` — identical in format to the `2026-12-20` shift summary (`Night Shift — <date>` card, summary line, video, report link, and **Morning Report (Shift Snapshot)** section).
 - Added `shift.briefingEndDate: "2026-12-28"` (`BRIEFING_END_DATE` env override) so briefings run for Dec 19–28 and stop automatically after the Dec 28 briefing (created 2026-12-29 01:00 UTC).
 - Fixed report storyboard/report budget wording when `maxFixesPerShift` is unset (day-summary briefings show "Fix attempts: N").
 - Tests: `npm test` → 41/41 passing (added `stateFromActivityDay`, `runMorningBriefing`, and end-date skip tests).

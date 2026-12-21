@@ -8,7 +8,6 @@ import { createGitHubClient } from "./github.mjs";
 import { createLLM } from "./llm/index.mjs";
 import { createLogger } from "./logger.mjs";
 import {
-  buildMorningBriefingActivityEntry,
   buildNightShiftActivityEntry,
   buildPipelineActivityEntry,
   loadDay,
@@ -140,7 +139,7 @@ export async function runMorningBriefing({ config, logger, deps = {}, date, now 
   const fullDeps = { ...createDefaultDeps({ config, logger }), ...deps };
   const activityDir = config.activity?.dir || "activity";
   const day = loadDay(activityDir, briefingDate);
-  const state = stateFromActivityDay(day, { date: briefingDate, maxFixesPerShift: null });
+  const state = stateFromActivityDay(day, { date: briefingDate, maxFixesPerShift: config.shift.maxFixesPerShift });
   const report = await generateMorningReport({
     config,
     logger,
@@ -163,15 +162,16 @@ export async function runMorningBriefing({ config, logger, deps = {}, date, now 
     logger.warn(`Morning briefing upload failed: ${err.message}`);
   }
   try {
-    const entry = buildMorningBriefingActivityEntry({
+    const entry = buildNightShiftActivityEntry({
       repo: config.targetRepo,
       date: briefingDate,
+      shiftId: state.shiftId,
       state,
       reportPath: report.reportPath,
       videoAssetName: uploaded?.assetName,
       videoPath: report.videoPath,
       videoUrl: uploaded?.url,
-      timestamp: now().toISOString(),
+      timestamp: `${briefingDate}T23:59:59.000Z`,
     });
     await fullDeps.recordActivity({ config, logger, entry, date: briefingDate });
   } catch (err) {

@@ -1308,6 +1308,26 @@ test("shift: runMorningBriefing builds previous-day report from activity and rec
           verdict: "approve",
           timestamp: "2026-12-21T01:48:17.230Z",
         },
+        {
+          id: "issue-9",
+          kind: "issue-fix",
+          number: 9,
+          title: "Demo issue",
+          status: "completed",
+          decision: "proceed",
+          draftPrNumber: 10,
+          draftPrUrl: "https://github.com/demo-user/flask/pull/10",
+          timestamp: "2026-12-21T00:57:22.962Z",
+        },
+        {
+          id: "issue-8",
+          kind: "issue-escalation",
+          number: 8,
+          title: "Escalated issue",
+          status: "completed",
+          decision: "escalate_human",
+          timestamp: "2026-12-21T00:09:58.621Z",
+        },
       ],
     }),
   );
@@ -1339,11 +1359,18 @@ test("shift: runMorningBriefing builds previous-day report from activity and rec
   assert.equal(result.date, "2026-12-21");
   const reportPath = path.join(dir, "reports", "morning-report-2026-12-21.md");
   assert.ok(fs.existsSync(reportPath));
-  assert.match(fs.readFileSync(reportPath, "utf8"), /#11/);
+  const reportMarkdown = fs.readFileSync(reportPath, "utf8");
+  assert.match(reportMarkdown, /#11/);
+  assert.match(reportMarkdown, /#9/);
+  assert.match(reportMarkdown, /#8/);
+  assert.match(reportMarkdown, /Fixes used:\*\* 1 \/ 2/);
   assert.equal(recorded.length, 1);
   assert.equal(recorded[0].date, "2026-12-21");
   assert.equal(recorded[0].entry.id, "night-shift-2026-12-21");
   assert.equal(recorded[0].entry.kind, "night-shift");
+  assert.equal(recorded[0].entry.title, "Night Shift — 2026-12-21");
+  assert.equal(recorded[0].entry.timestamp, "2026-12-21T23:59:59.000Z");
+  assert.equal(recorded[0].entry.summary, "3 item(s) processed this shift; 1/2 fixes used; 1 refused/escalated.");
   assert.equal(recorded[0].entry.report, "morning-report-2026-12-21.md");
   assert.equal(recorded[0].entry.video.assetName, "morning-briefing-2026-12-21.mp4");
   assert.equal(
