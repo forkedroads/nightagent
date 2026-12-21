@@ -268,7 +268,8 @@ function safeLog(value) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = parseArgs(process.argv.slice(2));
-  const logger = { info: (msg) => console.log("[mirror]", safeLog(msg)) };
+  // safeLog strips CR/LF from queue-derived titles before logging (log-injection guard).
+  const logger = { info: (msg) => console.log("[mirror]", safeLog(msg)) }; // NOSONAR
   runMirror({
     ...args,
     targetRepo: process.env.TARGET_REPO,

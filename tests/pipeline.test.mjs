@@ -1644,6 +1644,61 @@ test("omega team: scheduled tick picks a labeled issue, updates budget, and idle
   assert.equal(idle.fakeOmega.calls.length, 0);
 });
 
+test("omega team: honors MAX_FIXES_PER_SHIFT budget and records skipped_budget honestly", async () => {
+  const setup = setupOmegaIssue({
+    issues: [{ number: 7, title: "Crash on empty input", html_url: "https://example.test/issues/7" }],
+  });
+  saveCheckpoint(
+    "night-shift-state",
+    {
+      runId: "night-shift-state",
+      shiftId: "shift-2026-12-21T19",
+      startedAt: "2026-12-21T19:00:00.000Z",
+      updatedAt: "2026-12-21T19:00:00.000Z",
+      fixesUsed: 2,
+      maxFixesPerShift: 2,
+      processed: [],
+    },
+    { dir: path.join(setup.dir, "checkpoints") },
+  );
+  const result = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "tick",
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.equal(result.status, "succeeded");
+  assert.equal(setup.calls.solve, 0);
+  assert.equal(setup.calls.publish, 0);
+  const stage = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "omega-issue-7.json"), "utf8"));
+  assert.equal(stage.status, "skipped_budget");
+  assert.equal(stage.steps.agent.status, "skipped");
+  assert.equal(stage.steps.publish.status, "done");
+  const shiftState = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "night-shift-state.json"), "utf8"));
+  assert.equal(shiftState.processed[0].status, "skipped_budget");
+  assert.equal(shiftState.fixesUsed, 2);
+});
+
+test("omega team: records a coding-agent error honestly and fails the workflow", async () => {
+  const setup = setupOmegaIssue();
+  setup.deps.provider.solveIssue = async () => {
+    throw new Error("tirion failed");
+  };
+  const result = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "issue",
+    issueNumber: 7,
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.notEqual(result.status, "succeeded");
+  const stage = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "omega-issue-7.json"), "utf8"));
+  assert.equal(stage.steps.agent.status, "error");
+  assert.match(stage.steps.agent.error, /tirion failed/);
+});
+
 test("omega team: resumes from the saved checkpoint without repeating completed steps", async () => {
   const setup = setupOmegaIssue({ failFirstFixer: true });
   const checkpointFile = path.join(setup.dir, "checkpoints", "omega-drill-checkpoint.json");
