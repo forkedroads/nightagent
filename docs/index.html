@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NightShift Unified — System Architecture</title>
+  <title>NightShift Unified — AI agents that work while you sleep</title>
+  <meta name="description" content="NightShift Unified: an Omega agent team that triages GitHub issues, hands safe fixes to Tirion, verifies every Draft PR with SonarQube, and leaves a daily video morning briefing. Built for the WeMakeDevs Night Shift hackathon.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Dark engineering architecture tear-sheet · answer-first hero · orthogonal swimlane SVG → 3 operational loops → pipeline table → boundaries table · Space Grotesk + Inter + IBM Plex Mono · Ink #070B16 with Cyan #38BDF8, Emerald #34D399, Amber #FBBF24 & Crimson #F87171 accents · 0px radius */
+    /* Dark engineering tear-sheet · hackathon narrative · video-briefing first · Space Grotesk + Inter + IBM Plex Mono */
 
     :root {
       --paper: #070B16;
@@ -24,9 +25,11 @@
       --accent-2-text: #6EE7B7;
       --amber: #FBBF24;
       --amber-text: #FCD34D;
+      --violet: #A78BFA;
+      --violet-text: #C4B5FD;
       --red: #F87171;
       --red-text: #FCA5A5;
-      --pad-x: clamp(24px, 7.5vw, 96px);
+      --pad-x: clamp(22px, 6.5vw, 88px);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -38,13 +41,15 @@
       font-size: 16px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
-      padding: 48px var(--pad-x) 84px;
+      padding: 44px var(--pad-x) 80px;
       background:
-        radial-gradient(1100px 520px at 12% -10%, rgba(56, 189, 248, 0.10) 0%, transparent 55%),
+        radial-gradient(1100px 520px at 10% -10%, rgba(56, 189, 248, 0.11) 0%, transparent 55%),
+        radial-gradient(900px 420px at 92% 4%, rgba(167, 139, 250, 0.09) 0%, transparent 55%),
         var(--paper);
       color: var(--ink);
     }
@@ -68,27 +73,32 @@
       font-family: 'IBM Plex Mono', monospace;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--accent-text);
     }
 
     h1 {
-      margin: 0 0 12px;
+      margin: 0 0 14px;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(34px, 4.1vw, 48px);
+      font-size: clamp(34px, 4.4vw, 52px);
       font-weight: 700;
-      line-height: 1.08;
-      letter-spacing: -0.025em;
+      line-height: 1.06;
+      letter-spacing: -0.028em;
       color: var(--ink);
       text-wrap: pretty;
     }
 
+    h1 em {
+      font-style: normal;
+      color: var(--accent-2-text);
+    }
+
     .deck {
       margin: 0;
-      max-width: 78ch;
-      font-size: 16px;
-      line-height: 1.55;
+      max-width: 82ch;
+      font-size: 17px;
+      line-height: 1.58;
       color: var(--ink2);
     }
 
@@ -96,18 +106,24 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 18px;
       font-family: 'IBM Plex Mono', monospace;
       font-size: 13px;
     }
 
     .hero-links a {
       display: inline-block;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border: 1px solid var(--hair);
       background: var(--panel);
       color: var(--accent-text);
       text-decoration: none;
+    }
+
+    .hero-links a.primary {
+      border-color: var(--accent);
+      background: #0C2A4D;
+      color: var(--ink);
     }
 
     .hero-links a:hover { border-color: var(--accent); color: var(--ink); }
@@ -116,8 +132,8 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 24px;
-      margin-top: 22px;
-      padding-top: 16px;
+      margin-top: 24px;
+      padding-top: 18px;
       border-top: 1px solid var(--hair);
     }
 
@@ -125,7 +141,7 @@
       font-family: 'Space Grotesk', sans-serif;
       font-size: 25px;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.12;
       letter-spacing: -0.02em;
       color: var(--accent-text);
       white-space: nowrap;
@@ -133,28 +149,36 @@
 
     .metric-val.safe { color: var(--accent-2-text); }
     .metric-val.warn { color: var(--amber-text); }
+    .metric-val.violet { color: var(--violet-text); }
 
     .metric-desc {
       margin-top: 4px;
       font-size: 13px;
-      line-height: 1.4;
+      line-height: 1.42;
       color: var(--mute);
     }
 
-    .metric-desc code { font-size: 12px; }
+    .hero-strip {
+      margin-top: 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+
+    .hero-strip strong { color: var(--ink2); font-weight: 500; }
 
     .sec-s {
       grid-column: 1 / -1;
-      margin-top: 48px;
+      margin-top: 54px;
     }
 
     h2 {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(24px, 2.5vw, 30px);
+      font-size: clamp(25px, 2.7vw, 33px);
       font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
+      line-height: 1.16;
+      letter-spacing: -0.022em;
       color: var(--ink);
       text-wrap: pretty;
     }
@@ -168,8 +192,18 @@
       color: var(--ink);
     }
 
+    h4 {
+      margin: 0 0 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+    }
+
     p { margin: 0 0 14px; color: var(--ink2); }
-    .measure { max-width: 76ch; }
+    .measure { max-width: 82ch; }
 
     code {
       font-family: 'IBM Plex Mono', monospace;
@@ -183,66 +217,241 @@
     a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
     a:hover { color: var(--ink); }
 
-    /* Figure & Architecture SVG */
-    figure.arch-fig { margin: 0; padding: 0; }
-
-    .fig-title {
-      margin: 0 0 14px;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--ink);
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 8px;
+      border: 1px solid var(--hair);
+      background: var(--panel);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--accent-text);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
-    .arch-svg {
+    .eyebrow.safe { color: var(--accent-2-text); border-color: #1D5A45; }
+    .eyebrow.amber { color: var(--amber-text); border-color: #5A4614; }
+    .eyebrow.violet { color: var(--violet-text); border-color: #443578; }
+
+    /* Video briefing — the centerpiece */
+    .briefing {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 30px;
+      margin-top: 18px;
+      padding: 22px;
+      border: 1px solid #1D5A45;
+      background:
+        radial-gradient(700px 300px at 0% 0%, rgba(52, 211, 153, 0.11) 0%, transparent 65%),
+        var(--panel);
+    }
+
+    .video-frame {
+      border: 1px solid var(--hair);
+      background: #050914;
+      padding: 10px;
+    }
+
+    .video-frame video {
       display: block;
       width: 100%;
       height: auto;
-      overflow: visible;
-      background: var(--panel);
-      border: 1px solid var(--hair);
+      background: #000;
     }
 
-    .arch-svg .node { cursor: default; transition: opacity 0.16s ease, filter 0.16s ease; }
-    .arch-svg .node:hover { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.28)); }
-    .arch-svg .node:hover rect.node-box { stroke-width: 2.2; }
-
-    figcaption {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--hair);
-      font-size: 13px;
-      line-height: 1.5;
+    .video-caption {
+      margin-top: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
       color: var(--mute);
     }
 
-    /* 3-Column Open Strip for Operational Loops */
-    .loop-strip {
+    .video-caption a { color: var(--accent-2-text); }
+
+    .briefing-copy p { font-size: 15.5px; line-height: 1.6; }
+
+    .briefing-points {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 28px;
+      gap: 9px;
+    }
+
+    .briefing-points li {
+      padding-left: 20px;
+      position: relative;
+      color: var(--ink2);
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .briefing-points li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-2-text);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .video-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .video-card {
+      border-top: 2px solid var(--accent);
+      padding-top: 14px;
+    }
+
+    .video-card.safe { border-top-color: var(--accent-2); }
+
+    .video-card .video-frame { padding: 8px; }
+    .video-card p { font-size: 14.5px; margin-bottom: 8px; }
+
+    /* Loop / run cards */
+    .run-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
       margin-top: 20px;
     }
 
-    .loop-col {
+    .run-card {
+      border-top: 2px solid var(--accent);
+      padding-top: 16px;
+    }
+
+    .run-card.safe { border-top-color: var(--accent-2); }
+    .run-card.violet { border-top-color: var(--violet); }
+    .run-card.amber { border-top-color: var(--amber); }
+
+    .run-card p { font-size: 14.5px; line-height: 1.55; margin-bottom: 9px; }
+    .run-card p:last-child { margin-bottom: 0; }
+
+    .run-meta {
+      margin: 8px 0 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--mute);
+      line-height: 1.5;
+    }
+
+    .run-meta strong { color: var(--ink2); font-weight: 500; }
+
+    /* Callout */
+    .callout {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--amber);
+      background: rgba(251, 191, 36, 0.06);
+      color: var(--ink2);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .callout strong { color: var(--amber-text); }
+    .callout.safe { border-left-color: var(--accent-2); background: rgba(52, 211, 153, 0.06); }
+    .callout.safe strong { color: var(--accent-2-text); }
+
+    /* Agent team */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .agent-card {
+      position: relative;
+      padding: 16px;
+      border: 1px solid var(--hair);
+      background: var(--panel);
+    }
+
+    .agent-card:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 15px;
+      z-index: 2;
+    }
+
+    .agent-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-text);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .agent-card h3 { font-size: 16px; margin: 5px 0 6px; }
+    .agent-card p { font-size: 13.5px; line-height: 1.48; margin: 0; }
+    .agent-tool {
+      margin-top: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+
+    /* Split layout */
+    .split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 18px;
+    }
+
+    .split-block {
       padding-top: 16px;
       border-top: 2px solid var(--accent);
     }
 
-    .loop-col.accent-top { border-top-color: var(--amber); }
-    .loop-col.safe-top { border-top-color: var(--accent-2); }
+    .split-block.safe { border-top-color: var(--accent-2); }
+    .split-block.violet { border-top-color: var(--violet); }
+    .split-block.amber { border-top-color: var(--amber); }
+    .split-block p { font-size: 14.5px; line-height: 1.56; }
 
-    .loop-col p { font-size: 15px; line-height: 1.58; margin-bottom: 10px; }
-    .loop-col p:last-child { margin-bottom: 0; }
+    .clean-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
 
-    /* Open Tables */
+    .clean-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--ink2);
+    }
+
+    .clean-list li::before {
+      content: "›";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-text);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* Tables */
     .table-wrap { width: 100%; overflow-x: auto; margin-top: 18px; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.45;
     }
 
@@ -251,7 +460,7 @@
       border-bottom: 2px solid var(--accent);
       text-align: left;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--mute);
       text-transform: uppercase;
@@ -259,7 +468,7 @@
     }
 
     tbody td {
-      padding: 12px 14px 12px 0;
+      padding: 11px 14px 11px 0;
       border-bottom: 1px solid var(--hair);
       vertical-align: top;
       color: var(--ink2);
@@ -267,34 +476,18 @@
 
     tbody td:first-child { color: var(--ink); font-weight: 600; }
 
-    td.num {
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border: 1px solid var(--hair);
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 13px;
+      font-size: 11px;
       white-space: nowrap;
-      color: var(--accent-text);
     }
 
-    /* Asymmetric Split Note */
-    .split-note {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 24px;
-      margin-top: 24px;
-      padding: 16px 0 0;
-      border-top: 1px solid var(--hair);
-    }
-
-    .split-left { grid-column: 1 / 5; }
-    .split-right { grid-column: 5 / -1; }
-
-    .callout-lead {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 18px;
-      font-weight: 600;
-      line-height: 1.35;
-      color: var(--amber-text);
-      margin: 0;
-    }
+    .tag.ok { color: var(--accent-2-text); border-color: #1D5A45; background: rgba(52, 211, 153, 0.07); }
+    .tag.todo { color: var(--amber-text); border-color: #5A4614; background: rgba(251, 191, 36, 0.07); }
+    .tag.note { color: var(--violet-text); border-color: #443578; background: rgba(167, 139, 250, 0.07); }
 
     .sources-list {
       margin: 12px 0 0;
@@ -303,452 +496,411 @@
       color: var(--ink2);
     }
 
-    .sources-list li { margin-bottom: 6px; }
+    .sources-list li { margin-bottom: 7px; }
+
+    .footer {
+      grid-column: 1 / -1;
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hair);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--mute);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      justify-content: space-between;
+    }
+
+    @media screen and (max-width: 980px) {
+      .briefing { grid-template-columns: 1fr; }
+      .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .agent-card::after { display: none; }
+    }
 
     @media screen and (max-width: 860px) {
       .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .loop-strip { grid-template-columns: 1fr; gap: 22px; }
-      .split-left, .split-right { grid-column: 1 / -1; }
+      .run-grid, .split, .video-pair { grid-template-columns: 1fr; }
+      .agent-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <main>
     <header class="hero">
-      <p class="kicker">NightShift Unified · System Architecture</p>
-      <h1>NightShift reviews PRs, fixes issues, and publishes a daily video activity site — entirely from GitHub Actions</h1>
+      <p class="kicker">WeMakeDevs Night Shift Hackathon · Built with Tirion · Runs on Omega</p>
+      <h1>AI agents that work while you sleep — and wake you up with a <em>video morning briefing</em></h1>
       <p class="deck">
-        One 5-step pipeline handles both PR code reviews and GitHub issue triage/auto-fixes on a public fork of
-        <code>pallets/flask</code>. A scheduled Mirror Drip injects fresh PRs and issues, OpenCode or Tirion applies
-        the coding agent, SonarQube enforces the quality gate, and HyperFrames renders a video overview that lands
-        directly on a GitHub Pages day-by-day activity site.
+        NightShift Unified is an overnight agent team for GitHub maintenance. An Omega agent crew triages issues,
+        hands safe fixes to <strong>Tirion</strong>, verifies every Draft PR with <strong>SonarQube</strong>, and turns the
+        night's work into a daily <strong>video briefing</strong> and a day-by-day activity site. Nothing merges without
+        a human; nothing is hidden when it fails.
       </p>
       <div class="hero-links">
-        <a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">Daily activity site ↗</a>
-        <a href="https://github.com/forkedroads/flask" target="_blank" rel="noopener">Fork ↗</a>
-        <a href="https://github.com/forkedroads/flask/pull/1" target="_blank" rel="noopener">PR #1 review ↗</a>
+        <a class="primary" href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">Live daily site ↗</a>
+        <a href="https://github.com/forkedroads/nightagent" target="_blank" rel="noopener">Submission repo ↗</a>
+        <a href="https://sonarcloud.io/dashboard?id=forkedroads_nightagent" target="_blank" rel="noopener">SonarQube gate: OK ↗</a>
+        <a href="https://github.com/forkedroads/flask/pull/13" target="_blank" rel="noopener">Live Draft PR #13 ↗</a>
+        <a href="https://github.com/forkedroads/nightagent/blob/main/HACKATHON.md" target="_blank" rel="noopener">Hackathon checklist ↗</a>
         <a href="nightshift-e2e.html">End-to-end walkthrough</a>
       </div>
       <div class="hero-metrics">
         <div>
-          <div class="metric-val">5 steps</div>
-          <div class="metric-desc">Collect → Triage → Coding agent → Quality gate → Video + publish</div>
+          <div class="metric-val safe">01:00 UTC daily</div>
+          <div class="metric-desc">Automatic morning video briefing + report snapshot for the previous day, through Dec 28</div>
         </div>
         <div>
-          <div class="metric-val">1 PR + 2 issues / day</div>
-          <div class="metric-desc">Mirror Drip queue runs 06:00 / 12:00 / 18:00 UTC through Dec 28</div>
+          <div class="metric-val violet">4-agent Omega team</div>
+          <div class="metric-desc">triage → Tirion fix → SonarQube verifier → reporter, with per-superstep checkpoints</div>
         </div>
         <div>
-          <div class="metric-val safe">38 tests</div>
-          <div class="metric-desc">node:test suite across pipeline, activity site and mirror queue</div>
+          <div class="metric-val">Gate OK</div>
+          <div class="metric-desc">SonarQube Cloud on <code>forkedroads_nightagent</code>: 0 issues, 83.8% new-code coverage</div>
         </div>
         <div>
-          <div class="metric-val warn">0 upstream writes</div>
-          <div class="metric-desc"><code>pallets/flask</code> is read-only; hard abort on <code>pallets/*</code> targets</div>
+          <div class="metric-val warn">&gt;41h unattended</div>
+          <div class="metric-desc">Committed run log from Dec 20 01:26 UTC → Dec 21 18:55 UTC</div>
         </div>
       </div>
+      <p class="hero-strip"><strong>56/56 tests</strong> · <strong>Tirion</strong> coding agent · <strong>Omega</strong> crash-safe runtime · <strong>HyperFrames</strong> local video · <strong>$0</strong> free models · <strong>0</strong> secrets committed</p>
     </header>
 
-    <section class="sec-s">
-      <figure class="arch-fig">
-        <p class="fig-title">Inputs flow through a scheduled mirror drip into the same pipeline, then out to comments, videos and the daily site</p>
-        <svg class="arch-svg" viewBox="0 0 1120 620" width="100%" role="img" aria-label="NightShift Unified architecture: upstream and mirror drip, GitHub Actions triggers, 5-step pipeline, external services and outputs, daily activity site">
-          <defs>
-            <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#94A3B8"/>
-            </marker>
-            <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#38BDF8"/>
-            </marker>
-            <marker id="arr-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#34D399"/>
-            </marker>
-            <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#FBBF24"/>
-            </marker>
-          </defs>
+    <!-- ===================== VIDEO BRIEFING (CORE IDEA) ===================== -->
+    <section class="sec-s" id="briefing">
+      <p class="eyebrow safe">Core idea · the morning briefing</p>
+      <h2>Wake up to the night's work, in under a minute of video</h2>
+      <p class="measure">
+        The morning briefing is not an afterthought — it is the handover. Every day at <strong>01:00 UTC</strong>, the same
+        Night Shift workflow generates a dated report and a rendered <strong>video briefing</strong> for the previous UTC day,
+        then places both on that day's page in the same visual format as the Night Shift summary.
+      </p>
+      <div class="briefing">
+        <div>
+          <div class="video-frame">
+            <video controls preload="metadata" playsinline poster="https://forkedroads.github.io/flask/media/morning-briefing-2026-12-20.jpg">
+              <source src="https://forkedroads.github.io/flask/videos/morning-briefing-2026-12-20.mp4" type="video/mp4">
+              Your browser cannot play this video inline. <a href="https://forkedroads.github.io/flask/videos/morning-briefing-2026-12-20.mp4">Open morning-briefing-2026-12-20.mp4</a>.
+            </video>
+          </div>
+          <div class="video-caption">
+            Live example: <a href="https://forkedroads.github.io/flask/days/2026-12-20.html" target="_blank" rel="noopener">2026-12-20 day page</a> ·
+            <a href="https://forkedroads.github.io/flask/videos.html" target="_blank" rel="noopener">all videos</a>
+          </div>
+        </div>
+        <div class="briefing-copy">
+          <h3>What lands on the day page</h3>
+          <ul class="briefing-points">
+            <li><strong>Night Shift — &lt;date&gt;</strong> card with the briefing video and report link.</li>
+            <li><strong>Morning Report (Shift Snapshot)</strong> rendered from <code>reports/morning-report-&lt;date&gt;.md</code>.</li>
+            <li>Separate <strong>Pull Requests</strong>, <strong>Issue Fixes Attempted</strong>, <strong>Issues Escalated or Refused — No Fix Attempted</strong>, and <strong>Night Shift</strong> sections.</li>
+            <li>Honest outcomes: gate failures, escalations and refusals stay visible; <strong>Total Cost: $0.00</strong>.</li>
+            <li>Built from the day's <code>activity/YYYY-MM-DD.json</code>; uploads <code>morning-briefing-&lt;date&gt;.mp4</code> to the rolling <code>video-previews</code> release.</li>
+            <li>Runs daily through the <strong>2026-12-28</strong> summary (created 2026-12-29 01:00 UTC), then stops automatically.</li>
+          </ul>
+          <div class="callout safe">
+            <strong>Live example:</strong> the <a href="https://forkedroads.github.io/flask/days/2026-12-20.html" target="_blank" rel="noopener">2026-12-20 day page</a> shows the first briefing; the <a href="https://forkedroads.github.io/flask/days/2026-12-21.html" target="_blank" rel="noopener">2026-12-21 day page</a> shows the live issue #12 → Draft PR #13 run. The next automatic briefing (for Dec 21) is generated at <strong>2026-12-22 01:00 UTC</strong>.
+          </div>
+        </div>
+      </div>
 
-          <!-- ================= TIER 1: INPUTS & MIRROR DRIP ================= -->
-          <rect x="20" y="14" width="1080" height="96" fill="#0B1222" stroke="#22304F" stroke-width="1.2"/>
-          <text x="36" y="54" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Inputs</text>
-          <text x="36" y="74" font-family="IBM Plex Mono, monospace" font-size="12" fill="#94A3B8">Queue &amp; upstream</text>
-
-          <g class="node">
-            <title>Upstream pallets/flask: read-only source for PR diffs and issue content; never written to</title>
-            <rect class="node-box" x="210" y="30" width="250" height="64" fill="#121C33" stroke="#94A3B8" stroke-width="1.4"/>
-            <text x="226" y="56" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">pallets/flask</text>
-            <text x="226" y="77" font-family="IBM Plex Mono, monospace" font-size="12" fill="#94A3B8">read-only · PR diff / issues</text>
-          </g>
-
-          <g class="node">
-            <title>mirror-queue.json: 8 real closed upstream PRs + 18 synthetic Flask demo issues, ends 2026-12-28</title>
-            <rect class="node-box" x="486" y="30" width="250" height="64" fill="#121C33" stroke="#38BDF8" stroke-width="1.4"/>
-            <text x="502" y="56" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">mirror-queue.json</text>
-            <text x="502" y="77" font-family="IBM Plex Mono, monospace" font-size="12" fill="#7DD3FC">8 PRs + 18 issues · ends Dec 28</text>
-          </g>
-
-          <g class="node">
-            <title>mirror-drip.yml + mirror_next.mjs: 06:00 UTC PR, 12:00 &amp; 18:00 UTC issues + manual workflow_dispatch; dedupe by markers/branches</title>
-            <rect class="node-box" x="762" y="30" width="318" height="64" fill="#0C2A4D" stroke="#38BDF8" stroke-width="1.5"/>
-            <text x="778" y="56" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Mirror Drip job</text>
-            <text x="778" y="77" font-family="IBM Plex Mono, monospace" font-size="12" fill="#7DD3FC">06:00 PR · 12:00 / 18:00 issue · manual</text>
-          </g>
-
-          <!-- ================= TIER 2: GITHUB ACTIONS ================= -->
-          <rect x="20" y="142" width="1080" height="100" fill="#0B1222" stroke="#22304F" stroke-width="1.2"/>
-          <text x="36" y="184" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">GitHub Actions</text>
-          <text x="36" y="204" font-family="IBM Plex Mono, monospace" font-size="12" fill="#94A3B8">Fork workflows</text>
-
-          <g class="node">
-            <title>pr-review-video.yml: PR opened/sync, /review-video comment, or repository_dispatch mirror-pr</title>
-            <rect class="node-box" x="210" y="158" width="236" height="68" fill="#121C33" stroke="#38BDF8" stroke-width="1.4"/>
-            <text x="226" y="184" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">PR Review</text>
-            <text x="226" y="204" font-family="IBM Plex Mono, monospace" font-size="12" fill="#94A3B8">pr-review-video.yml</text>
-            <text x="226" y="219" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">PR opened · /review-video · mirror-pr</text>
-          </g>
-
-          <g class="node">
-            <title>issue-fix-video.yml: issue labeled explain, /explain-video comment, or repository_dispatch mirror-issue</title>
-            <rect class="node-box" x="470" y="158" width="236" height="68" fill="#121C33" stroke="#38BDF8" stroke-width="1.4"/>
-            <text x="486" y="184" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Issue Fix</text>
-            <text x="486" y="204" font-family="IBM Plex Mono, monospace" font-size="12" fill="#94A3B8">issue-fix-video.yml</text>
-            <text x="486" y="219" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">label explain · /explain-video · mirror-issue</text>
-          </g>
-
-          <g class="node">
-            <title>night-shift-cron.yml: 45-minute tick, scans label nightshift, 1 item/tick, fixes-only budget</title>
-            <rect class="node-box" x="730" y="158" width="190" height="68" fill="#121C33" stroke="#A78BFA" stroke-width="1.4"/>
-            <text x="746" y="184" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Night Shift</text>
-            <text x="746" y="204" font-family="IBM Plex Mono, monospace" font-size="12" fill="#C4B5FD">night-shift-cron.yml</text>
-            <text x="746" y="219" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">45-min tick · label nightshift</text>
-          </g>
-
-          <g class="node">
-            <title>pages.yml: builds static activity site from activity/, RUNNING_LOG.md and reports/; deploys GitHub Pages</title>
-            <rect class="node-box" x="944" y="158" width="136" height="68" fill="#121C33" stroke="#34D399" stroke-width="1.4"/>
-            <text x="960" y="184" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Pages</text>
-            <text x="960" y="204" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6EE7B7">pages.yml</text>
-            <text x="960" y="219" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">deploy daily site</text>
-          </g>
-
-          <!-- ================= TIER 3: 5-STEP PIPELINE ================= -->
-          <rect x="20" y="278" width="1080" height="136" fill="#07101F" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="7 4"/>
-          <text x="36" y="320" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#7DD3FC">5-Step Pipeline</text>
-          <text x="36" y="340" font-family="IBM Plex Mono, monospace" font-size="12" fill="#7DD3FC">src/shift.mjs</text>
-          <text x="36" y="359" font-family="IBM Plex Mono, monospace" font-size="12" fill="#94A3B8">atomic checkpoints</text>
-
-          <g class="node">
-            <title>Step 1 — src/context.mjs: fetches PR metadata/files/diff or issue body/comments/tree; filters bot/trigger comments</title>
-            <rect class="node-box" x="204" y="296" width="164" height="96" fill="#0E1526" stroke="#38BDF8" stroke-width="1.4"/>
-            <text x="218" y="322" font-family="IBM Plex Mono, monospace" font-size="11" fill="#7DD3FC">STEP 1</text>
-            <text x="218" y="343" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Collect</text>
-            <text x="218" y="362" font-family="Inter, sans-serif" font-size="12" fill="#CBD5E1">PR diff / issue</text>
-            <text x="218" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">context.mjs</text>
-          </g>
-
-          <g class="node">
-            <title>Step 2 — src/triage.mjs + src/llm/: Fast Screener, then Advocate + Skeptic for issues; model hierarchy fallback</title>
-            <rect class="node-box" x="378" y="296" width="164" height="96" fill="#0E1526" stroke="#A78BFA" stroke-width="1.4"/>
-            <text x="392" y="322" font-family="IBM Plex Mono, monospace" font-size="11" fill="#C4B5FD">STEP 2</text>
-            <text x="392" y="343" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Triage</text>
-            <text x="392" y="362" font-family="Inter, sans-serif" font-size="12" fill="#CBD5E1">Screener + Advocate</text>
-            <text x="392" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">triage.mjs · llm/</text>
-          </g>
-
-          <g class="node">
-            <title>Step 3 — src/providers/: OpenCode v2 (workflows) or Tirion (Night Shift); review or edit files + regression test; Draft PR</title>
-            <rect class="node-box" x="552" y="296" width="164" height="96" fill="#0E1526" stroke="#38BDF8" stroke-width="1.4"/>
-            <text x="566" y="322" font-family="IBM Plex Mono, monospace" font-size="11" fill="#7DD3FC">STEP 3</text>
-            <text x="566" y="343" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Coding Agent</text>
-            <text x="566" y="362" font-family="Inter, sans-serif" font-size="12" fill="#CBD5E1">OpenCode / Tirion</text>
-            <text x="566" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">providers/</text>
-          </g>
-
-          <g class="node">
-            <title>Step 4 — src/gatekeeper.mjs: polls SonarQube Quality Gate; pytest failure or gate ERROR triggers 1 retry then honest aborted_gate_failed</title>
-            <rect class="node-box" x="726" y="296" width="164" height="96" fill="#0E1526" stroke="#FBBF24" stroke-width="1.4"/>
-            <text x="740" y="322" font-family="IBM Plex Mono, monospace" font-size="11" fill="#FCD34D">STEP 4</text>
-            <text x="740" y="343" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Quality Gate</text>
-            <text x="740" y="362" font-family="Inter, sans-serif" font-size="12" fill="#CBD5E1">pytest + SonarQube</text>
-            <text x="740" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">gatekeeper.mjs</text>
-          </g>
-
-          <g class="node">
-            <title>Step 5 — video/hyperframes.mjs + publishers/github.mjs: storyboard normalize, local lint/check/render, release upload, upsert comment, record activity</title>
-            <rect class="node-box" x="900" y="296" width="180" height="96" fill="#0E1526" stroke="#34D399" stroke-width="1.4"/>
-            <text x="914" y="322" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6EE7B7">STEP 5</text>
-            <text x="914" y="343" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Video + Publish</text>
-            <text x="914" y="362" font-family="Inter, sans-serif" font-size="12" fill="#CBD5E1">HyperFrames + comment</text>
-            <text x="914" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">video/ · publishers/</text>
-          </g>
-
-          <!-- ================= TIER 4: SERVICES & OUTPUTS ================= -->
-          <rect x="20" y="442" width="1080" height="152" fill="#0B1222" stroke="#22304F" stroke-width="1.2"/>
-          <text x="36" y="500" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">Services</text>
-          <text x="36" y="520" font-family="IBM Plex Mono, monospace" font-size="12" fill="#94A3B8">&amp; outputs</text>
-
-          <g class="node">
-            <title>OpenRouter :free models with fallback hierarchy: nemotron-3.5-lightning → nano-omni → flint-v1.1</title>
-            <rect class="node-box" x="204" y="462" width="164" height="98" fill="#0E1526" stroke="#38BDF8" stroke-width="1.4"/>
-            <text x="218" y="488" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">OpenRouter</text>
-            <text x="218" y="508" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#7DD3FC">:free models</text>
-            <text x="218" y="527" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">fallback chains</text>
-            <text x="218" y="545" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">LLM_BACKEND=openrouter</text>
-          </g>
-
-          <g class="node">
-            <title>SonarQube Cloud: Automatic Analysis on public project forkedroads_flask, default Sonar way gate</title>
-            <rect class="node-box" x="378" y="462" width="164" height="98" fill="#0E1526" stroke="#FBBF24" stroke-width="1.4"/>
-            <text x="392" y="488" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">SonarQube Cloud</text>
-            <text x="392" y="508" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#FCD34D">project_status</text>
-            <text x="392" y="527" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">Automatic Analysis</text>
-            <text x="392" y="545" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">Quality Gate poll</text>
-          </g>
-
-          <g class="node">
-            <title>HyperFrames local render: init --skip-skills → index.html → lint → check --json → render MP4 with safe-template fallback</title>
-            <rect class="node-box" x="552" y="462" width="164" height="98" fill="#0E1526" stroke="#34D399" stroke-width="1.4"/>
-            <text x="566" y="488" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">HyperFrames</text>
-            <text x="566" y="508" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6EE7B7">local render</text>
-            <text x="566" y="527" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">lint → check → render</text>
-            <text x="566" y="545" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">30–45s storyboard</text>
-          </g>
-
-          <g class="node">
-            <title>GitHub comments and release video-previews: marked bot comments upserted in place; MP4 assets pr-N-review, issue-N-fix-overview, morning-briefing-date</title>
-            <rect class="node-box" x="726" y="462" width="164" height="98" fill="#0E1526" stroke="#38BDF8" stroke-width="1.4"/>
-            <text x="740" y="488" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Comments +</text>
-            <text x="740" y="507" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">video release</text>
-            <text x="740" y="527" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#7DD3FC">video-previews</text>
-            <text x="740" y="545" font-family="Inter, sans-serif" font-size="11.5" fill="#94A3B8">upserted bot comments</text>
-          </g>
-
-          <g class="node">
-            <title>Daily activity site: activity/YYYY-MM-DD.json upserted per day; pages.yml builds _site and deploys GitHub Pages with inline video/mp4</title>
-            <rect class="node-box" x="900" y="462" width="180" height="98" fill="#0B2E24" stroke="#34D399" stroke-width="1.6"/>
-            <text x="914" y="488" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Daily activity site</text>
-            <text x="914" y="508" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6EE7B7">activity/*.json</text>
-            <text x="914" y="527" font-family="Inter, sans-serif" font-size="11.5" fill="#CBD5E1">inline video players</text>
-            <text x="914" y="545" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">forkedroads.github.io/flask</text>
-          </g>
-
-          <!-- ================= ORTHOGONAL CONNECTORS ================= -->
-          <!-- Upstream -> queue -> mirror drip -->
-          <path d="M 462 62 L 484 62" fill="none" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arr-dark)"/>
-          <path d="M 738 62 L 760 62" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-cyan)"/>
-
-          <!-- Mirror drip -> PR Review & Issue Fix workflows -->
-          <path d="M 880 94 L 880 124 L 588 124 L 588 156" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-          <path d="M 820 94 L 820 116 L 328 116 L 328 156" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-          <text x="660" y="112" font-family="IBM Plex Mono, monospace" font-size="11" fill="#7DD3FC">repository_dispatch mirror-pr / mirror-issue</text>
-
-          <!-- Workflows -> Pipeline -->
-          <path d="M 328 226 L 328 250 L 620 250 L 620 276" fill="none" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arr-dark)"/>
-          <path d="M 588 226 L 588 276" fill="none" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arr-dark)"/>
-          <path d="M 825 226 L 825 276" fill="none" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arr-dark)"/>
-          <text x="474" y="266" font-family="IBM Plex Mono, monospace" font-size="11" fill="#94A3B8">same pipeline · shared checkpoints</text>
-
-          <!-- Pipeline internal arrows -->
-          <path d="M 368 344 L 376 344" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-          <path d="M 542 344 L 550 344" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-          <path d="M 716 344 L 724 344" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-          <path d="M 890 344 L 898 344" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-
-          <!-- Pipeline -> services bus -->
-          <path d="M 620 394 L 620 420" fill="none" stroke="#34D399" stroke-width="2"/>
-          <path d="M 286 420 L 990 420" fill="none" stroke="#34D399" stroke-width="2"/>
-          <path d="M 286 420 L 286 460" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-          <path d="M 460 420 L 460 460" fill="none" stroke="#FBBF24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
-          <path d="M 634 420 L 634 460" fill="none" stroke="#34D399" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
-          <path d="M 808 420 L 808 460" fill="none" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-          <text x="642" y="412" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6EE7B7">models · gate · render · publish</text>
-
-          <!-- Services/outputs -> activity -> Pages -->
-          <path d="M 808 560 L 808 578 L 990 578 L 990 562" fill="none" stroke="#34D399" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
-          <text x="650" y="592" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6EE7B7">recordActivity → activity/YYYY-MM-DD.json → repository_dispatch activity-updated</text>
-        </svg>
-        <figcaption>
-          Implemented architecture of <code>forkedroads/flask</code> NightShift Unified. Hover any node for its module or policy scope.
-          Upstream <code>pallets/flask</code> is read-only; all PRs, issues, comments, Draft PRs, release assets and site data are written only to the fork.
-        </figcaption>
-      </figure>
+      <div class="video-pair">
+        <div class="video-card">
+          <h4>Per-item video overview</h4>
+          <h3>Every issue fix and PR review gets its own 30–45s video</h3>
+          <div class="video-frame">
+            <video controls preload="metadata" playsinline poster="https://forkedroads.github.io/flask/media/issue-12-fix-overview.jpg">
+              <source src="https://forkedroads.github.io/flask/videos/issue-12-fix-overview.mp4" type="video/mp4">
+              Your browser cannot play this video inline. <a href="https://forkedroads.github.io/flask/videos/issue-12-fix-overview.mp4">Open issue-12-fix-overview.mp4</a>.
+            </video>
+          </div>
+          <div class="video-caption">Live: issue #12 → Draft PR #13 via Omega team + Tirion · <a href="https://github.com/forkedroads/flask/pull/13" target="_blank" rel="noopener">PR #13 ↗</a></div>
+          <p>HyperFrames renders locally with FFmpeg from a validated storyboard — problem, root cause, solution, tests/gate, risk — and uploads it to the <code>video-previews</code> release. The marked bot comment links the video and Draft PR.</p>
+        </div>
+        <div class="video-card safe">
+          <h4>Daily briefing generation</h4>
+          <h3>From activity JSON to report, video, and day page</h3>
+          <ol class="clean-list">
+            <li><code>night-shift-cron.yml</code> cron <code>0 1 * * *</code> UTC runs <code>morning-briefing</code> for the previous UTC day.</li>
+            <li><code>stateFromActivityDay()</code> turns that day's PR/issue activity into the shift summary state.</li>
+            <li><code>generateMorningReport()</code> writes <code>reports/morning-report-&lt;date&gt;.md</code> and renders <code>morning-briefing-&lt;date&gt;.mp4</code>.</li>
+            <li>The video uploads to the rolling release; a <code>night-shift</code> activity entry is recorded with the report and video metadata.</li>
+            <li>Activity sync fires <code>activity-updated</code>; <code>pages.yml</code> rebuilds and deploys the day page with inline <code>video/mp4</code>.</li>
+          </ol>
+        </div>
+      </div>
     </section>
 
-    <section class="sec-s">
-      <h2>Three operational loops keep the demo supplied, processed and published</h2>
+    <!-- ===================== HOW THE JOB RUNS ===================== -->
+    <section class="sec-s" id="how-it-runs">
+      <p class="eyebrow">How the job runs</p>
+      <h2>Mirror drip supplies the work — these five triggers do the rest</h2>
       <p class="measure">
-        The mirror queue, the event-driven PR/issue workflows and the unattended Night Shift loop share one pipeline and one
-        activity data model, so every item ends up in the same place: a marked comment, a video overview, and a day page.
+        The 45-minute cron is <strong>only the unattended Night Shift loop</strong>. PR reviews and issue fixes start when the
+        item appears (event-driven), and the daily video briefing is the second cron at 01:00 UTC. All of them feed the same
+        activity model and the same HTML day pages.
       </p>
-      <div class="loop-strip">
-        <div class="loop-col">
-          <h3>Mirror Drip — fresh inputs on a schedule</h3>
-          <p>
-            <code>mirror-drip.yml</code> runs in the fork's Actions at <code>06:00 UTC</code> (1 PR), <code>12:00 UTC</code> (1 issue)
-            and <code>18:00 UTC</code> (1 issue) through Dec 28, plus a manual <strong>Run workflow</strong> button.
-          </p>
-          <p>
-            <code>mirror_next.mjs</code> picks the next unmirrored item from <code>mirror-queue.json</code> (8 real closed upstream PRs +
-            18 curated Flask issues), skips existing markers/branches, creates the PR branch or <code>explain</code>-labeled issue, and
-            fires <code>repository_dispatch</code> so the pipeline starts.
-          </p>
+
+      <div class="run-grid">
+        <div class="run-card">
+          <p class="eyebrow">Event-driven · PR review</p>
+          <h3>PR review + video overview</h3>
+          <p class="run-meta"><strong>Workflow:</strong> <code>pr-review-video.yml</code><br><strong>Triggers:</strong> PR opened/synchronize · <code>/review-video</code> comment · <code>mirror-pr</code> dispatch<br><strong>Coding agent:</strong> OpenCode v2</p>
+          <p>Collects the PR diff, triages it, runs the review agent, checks SonarQube (informational for reviews), renders a video overview, upserts a marked bot comment, and records activity for the day page.</p>
         </div>
-        <div class="loop-col accent-top">
-          <h3>PR review &amp; issue fix — same 5 steps</h3>
-          <p>
-            <strong>PRs:</strong> context → triage screener → OpenCode review (schema-validated verdict/risk/findings/storyboard) →
-            SonarQube gate badge → HyperFrames video + upserted comment.
-          </p>
-          <p>
-            <strong>Issues:</strong> context → screener + Advocate/Skeptic → OpenCode edits files and adds a regression test →
-            targeted pytest + Sonar gate with 1 retry → Draft PR + comment + video, or an honest escalation with no Draft PR.
-          </p>
+
+        <div class="run-card safe">
+          <p class="eyebrow safe">Event-driven · issue fix</p>
+          <h3>Issue explain/fix → Draft PR + video</h3>
+          <p class="run-meta"><strong>Workflow:</strong> <code>issue-fix-video.yml</code><br><strong>Triggers:</strong> issue labeled <code>explain</code> · <code>/explain-video</code> comment · <code>mirror-issue</code> dispatch<br><strong>Agents:</strong> Omega team + Tirion</p>
+          <p>Runs <code>omega-issue --number N</code>: triage agent → fixer agent (Tirion edits, tests, opens Draft PR) → verifier agent (SonarQube gate, 1 retry) → reporter agent (comment + video + activity). Escalations/refusals skip the Draft PR and are reported honestly.</p>
         </div>
-        <div class="loop-col safe-top">
-          <h3>Night Shift &amp; daily activity site</h3>
+
+        <div class="run-card violet">
+          <p class="eyebrow violet">Cron · every 45 minutes</p>
+          <h3>Unattended Night Shift loop</h3>
+          <p class="run-meta"><strong>Workflow:</strong> <code>night-shift-cron.yml</code> · <code>*/45 * * * *</code><br><strong>Runs:</strong> <code>omega-night-shift --tick</code><br><strong>Scans:</strong> open issues labeled <code>nightshift</code></p>
+          <p>One issue per tick, fixes-only budget of 2 per 6-hour shift window. Uses the same Omega team + Tirion. If no <code>nightshift</code> issue exists, the tick logs idle and exits with no agent work. Commits <code>checkpoints/</code>, <code>runs/</code> and <code>reports/</code> to the fork.</p>
+        </div>
+
+        <div class="run-card amber">
+          <p class="eyebrow amber">Cron · daily 01:00 UTC</p>
+          <h3>Morning report + video briefing</h3>
+          <p class="run-meta"><strong>Workflow:</strong> <code>night-shift-cron.yml</code> · <code>0 1 * * *</code><br><strong>Runs:</strong> <code>morning-briefing</code> for the previous UTC day<br><strong>Window:</strong> through <code>2026-12-28</code></p>
+          <p>Builds <code>reports/morning-report-&lt;date&gt;.md</code> and <code>morning-briefing-&lt;date&gt;.mp4</code> from the day's activity, uploads the video, records the Night Shift summary entry, and updates the day page.</p>
+        </div>
+
+        <div class="run-card safe">
+          <p class="eyebrow safe">Deploy · activity/report changes</p>
+          <h3>HTML day pages update automatically</h3>
+          <p class="run-meta"><strong>Workflow:</strong> <code>pages.yml</code><br><strong>Triggers:</strong> push touching <code>activity/**</code>, <code>reports/**</code>, site code · <code>activity-updated</code> dispatch · manual</p>
+          <p>Builds the static site with <code>node src/site/build.mjs</code> and deploys GitHub Pages: home stats, day pages, searchable archive, video gallery, reports, and inline <code>video/mp4</code> players with poster thumbnails.</p>
+        </div>
+
+        <div class="run-card">
+          <p class="eyebrow">Resilience · pull-the-plug test</p>
+          <h3>Kill mid-fix, restart, keep going</h3>
+          <p class="run-meta"><strong>Script:</strong> <code>scripts/pull-the-plug-drill.mjs --number &lt;N&gt;</code><br><strong>Runtime:</strong> Omega <code>AgentWorkflowRunner</code> checkpoints<br><strong>Proof:</strong> <code>tests/pipeline.test.mjs</code> resume test</p>
+          <p>Starts the Omega workflow in a child process, kills it with <code>SIGKILL</code> during the fix step, then resumes in a fresh process from <code>checkpoints/omega-drill-checkpoint.json</code>. Completed nodes (<code>scan</code>, <code>collect</code>, <code>triage</code>, <code>route</code>) are not re-run.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Clarifying the triggers:</strong> the 45-minute cron does <em>not</em> kick off PR or mirrored-issue reviews. Mirrored issues carry label <code>explain</code> and start <code>issue-fix-video.yml</code> immediately; PRs start <code>pr-review-video.yml</code>; adding label <code>nightshift</code> routes an issue to the scheduled Night Shift loop (as done for issue #12). The 01:00 UTC cron is the daily video briefing.
+      </div>
+    </section>
+
+    <!-- ===================== OMEGA AGENT TEAM ===================== -->
+    <section class="sec-s" id="omega">
+      <p class="eyebrow violet">Runs on Omega · Future AGI</p>
+      <h2>A four-agent team with clear roles and crash-safe checkpoints</h2>
+      <p class="measure">
+        <code>src/omega/night-shift-team.mjs</code> defines the Night Shift crew with <code>@future-agi/omega-core</code>:
+        <code>defineWorkflow</code> + <code>AgentWorkflowRunner</code> + <code>OmegaRuntime</code>. Every superstep writes an
+        atomic checkpoint; every event is logged.
+      </p>
+      <div class="agent-grid">
+        <div class="agent-card">
+          <div class="agent-num">01 · Triage</div>
+          <h3>triage-agent</h3>
+          <p>Runs Fast Screener + Advocate/Skeptic and decides proceed, escalate or refuse.</p>
+          <div class="agent-tool">tool: <code>triage_issue</code></div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-num">02 · Fix</div>
+          <h3>fixer-agent</h3>
+          <p>Hands the issue to Tirion to edit files, add a regression test, run pytest, push a branch and open a Draft PR.</p>
+          <div class="agent-tool">tool: <code>solve_issue_with_tirion</code></div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-num">03 · Verify</div>
+          <h3>verifier-agent</h3>
+          <p>Reads the SonarQube gate. If red, sends exact failure output back to Tirion once and re-checks.</p>
+          <div class="agent-tool">tools: <code>check_sonar_gate</code> · <code>retry_issue_with_tirion</code></div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-num">04 · Report</div>
+          <h3>reporter-agent</h3>
+          <p>Publishes the marked comment + video, records the activity entry and updates the Night Shift state.</p>
+          <div class="agent-tool">tool: <code>publish_result</code></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="split-block violet">
+          <h3>Crash-safe by construction</h3>
+          <ul class="clean-list">
+            <li>Omega checkpoint after every superstep: <code>checkpoints/omega-*.json</code>.</li>
+            <li>Stage checkpoints (<code>checkpoints/omega-issue-&lt;N&gt;.json</code>) make tool calls idempotent.</li>
+            <li>Resume with <code>omega-resume --checkpoint &lt;file&gt;</code>; completed steps are skipped.</li>
+            <li>Readable logs: <code>runs/omega-night-shift.log</code> + <code>runs/omega-night-shift-events.jsonl</code>.</li>
+            <li>Live evidence: <a href="https://github.com/forkedroads/nightagent/blob/main/runs/omega-night-shift.log" target="_blank" rel="noopener">runs/omega-night-shift.log</a> · <a href="https://github.com/forkedroads/nightagent/blob/main/runs/night-shift.log" target="_blank" rel="noopener">runs/night-shift.log (41h)</a></li>
+          </ul>
+        </div>
+        <div class="split-block safe">
+          <h3>Built with Tirion</h3>
+          <ul class="clean-list">
+            <li>Every issue fix and Night Shift coding task uses <code>AGENT_PROVIDER=tirion</code>.</li>
+            <li>Workflows install the Tirion CLI and run <code>tirion auth set openrouter</code>.</li>
+            <li>Model order: <code>nvidia/nemotron-3.5-lightning:free</code> → <code>recursive/flint-v1.1:free</code> fallback.</li>
+            <li>Tirion authored <code>tests/errors.test.mjs</code> in a live headless session — <a href="https://github.com/forkedroads/nightagent/blob/main/runs/tirion-build.log" target="_blank" rel="noopener">runs/tirion-build.log</a>.</li>
+            <li>Live: issue #12 → <a href="https://github.com/forkedroads/flask/pull/13" target="_blank" rel="noopener">Draft PR #13</a> (tests passed, SonarQube gate OK).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SONARQUBE ===================== -->
+    <section class="sec-s" id="sonarqube">
+      <p class="eyebrow amber">SonarQube Cloud · quality gate + feedback loop</p>
+      <h2>The gate is not a badge — it is part of the agent loop</h2>
+      <div class="split">
+        <div class="split-block amber">
+          <h3>How agents use SonarQube results</h3>
+          <ul class="clean-list">
+            <li><code>src/gatekeeper.mjs</code> polls SonarQube Cloud <code>project_status</code> for the Draft PR/branch.</li>
+            <li><code>verifier-agent</code> calls <code>check_sonar_gate</code>; on failure it calls <code>retry_issue_with_tirion</code> with the exact failure output once.</li>
+            <li>If still failing: honest <code>aborted_gate_failed</code>; the fix is not presented as ready.</li>
+            <li>Missing analysis is surfaced as <code>skipped_no_analysis</code> unless SonarQube is required.</li>
+            <li>Project repo gate: <a href="https://sonarcloud.io/dashboard?id=forkedroads_nightagent" target="_blank" rel="noopener">forkedroads_nightagent</a> — <strong>Passed</strong>, 0 open issues, <strong>83.8%</strong> new-code coverage, ratings 1.0.</li>
+          </ul>
+        </div>
+        <div class="split-block">
+          <h3>Honest scope</h3>
           <p>
-            <code>night-shift-cron.yml</code> ticks every 45 minutes, scans label <code>nightshift</code>, processes one item per tick
-            under a fixes-only budget, and writes dated morning reports + briefing videos.
+            The submitted project repo <code>forkedroads/nightagent</code> is connected to SonarQube Cloud via
+            <code>.github/workflows/sonar.yml</code> and passes the quality gate on <code>main</code>.
           </p>
           <p>
-            Every outcome upserts <code>activity/YYYY-MM-DD.json</code> and dispatches a Pages rebuild. The site shows separate
-            Pull Requests, Issue Fixes Attempted, Escalated/Refused, Night Shift, Project Changes and Morning Report sections with
-            inline playable videos.
+            The live target fork <code>forkedroads/flask</code> has its own Sonar project for agent PRs: Draft PR #13 passed its
+            PR gate <strong>OK</strong>. Its main-branch analysis still reports upstream Flask and workflow-hardening findings —
+            we do not hide that. The agent pipeline uses the PR gate for each change it makes.
           </p>
         </div>
       </div>
     </section>
 
-    <section class="sec-s">
-      <h2>Five-step pipeline stays provider-agnostic</h2>
-      <p class="measure">
-        Provider selection (<code>opencode</code> vs <code>tirion</code>) and triage backend (<code>omega</code> CLI vs direct
-        OpenRouter HTTP) are independent config choices in <code>nightshift.config.json</code>; adapters share one JSON contract
-        validated by <code>contracts/schemas.mjs</code>.
-      </p>
+    <!-- ===================== EVIDENCE ===================== -->
+    <section class="sec-s" id="verify">
+      <p class="eyebrow safe">Judge's verification checklist</p>
+      <h2>Everything can be verified from public links</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Step</th>
-              <th>Module</th>
-              <th>What it does</th>
-              <th>Artifact / checkpoint</th>
+              <th>Requirement</th>
+              <th>Status</th>
+              <th>Where to verify</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="num">1 · Collect</td>
-              <td><code>src/context.mjs</code></td>
-              <td>PR metadata/files/diff or issue body/comments/tree; filters bot comments, markers and slash-command triggers; truncates large inputs.</td>
-              <td><code>steps.collect.output</code></td>
+              <td>Public repo, started during hackathon, MIT license, README</td>
+              <td><span class="tag ok">MET</span></td>
+              <td><a href="https://github.com/forkedroads/nightagent" target="_blank" rel="noopener">forkedroads/nightagent</a> · <a href="https://github.com/forkedroads/nightagent/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a> · <a href="https://github.com/forkedroads/nightagent/blob/main/README.md" target="_blank" rel="noopener">README</a> · <a href="https://github.com/forkedroads/nightagent/blob/main/HACKATHON.md" target="_blank" rel="noopener">HACKATHON.md</a></td>
             </tr>
             <tr>
-              <td class="num">2 · Triage</td>
-              <td><code>src/triage.mjs</code> + <code>src/llm/</code></td>
-              <td>Fast Screener; for issues Advocate + Skeptic approve only low-risk fixes. Untrusted data wrapped in <code>&lt;untrusted_item&gt;</code>; model fallback on 429/402/404/timeout/empty content.</td>
-              <td><code>steps.triage.output</code></td>
+              <td>No secrets committed</td>
+              <td><span class="tag ok">MET</span></td>
+              <td>Secret-value + pattern scan over all tracked files = 0 hits; <code>.env</code>, <code>keys/</code> gitignored; Actions secrets encrypted.</td>
             </tr>
             <tr>
-              <td class="num">3 · Coding agent</td>
-              <td><code>src/providers/</code></td>
-              <td>OpenCode v2 (<code>--standalone --auto</code>) or Tirion (<code>--prompt</code>, <code>--build-base-model</code>); strict JSON + 1 repair retry. <code>solveIssue</code> stages tracked + <code>src/</code>/<code>tests/</code> changes, runs targeted pytest, pushes branch, opens Draft PR.</td>
-              <td><code>steps.agent.output</code> · Draft PR</td>
+              <td>Built with Tirion</td>
+              <td><span class="tag ok">MET</span></td>
+              <td><code>nightshift.config.json</code> (<code>providers.tirion</code>), workflows installing Tirion + auth, <a href="https://github.com/forkedroads/nightagent/blob/main/runs/tirion-build.log" target="_blank" rel="noopener">runs/tirion-build.log</a>, <a href="https://github.com/forkedroads/flask/pull/13" target="_blank" rel="noopener">PR #13</a></td>
             </tr>
             <tr>
-              <td class="num">4 · Quality gate</td>
-              <td><code>src/gatekeeper.mjs</code></td>
-              <td>Polls SonarQube Cloud <code>project_status</code>; PR review informational; issue fix enforcing with 1 retry then honest <code>aborted_gate_failed</code>; missing analysis → <code>skipped_no_analysis</code>.</td>
-              <td><code>steps.gate.output</code></td>
+              <td>Agents run on Omega</td>
+              <td><span class="tag ok">MET</span></td>
+              <td><code>src/omega/night-shift-team.mjs</code> · 4-agent <code>defineWorkflow</code>/<code>AgentWorkflowRunner</code> team · checkpoints in <code>checkpoints/omega-*.json</code></td>
             </tr>
             <tr>
-              <td class="num">5 · Video + publish</td>
-              <td><code>src/video/hyperframes.mjs</code> + <code>src/publishers/github.mjs</code></td>
-              <td>Normalizes storyboard to 30–45s with word-boundary truncation and dense layout; local HyperFrames lint/check/render with safe-template fallback; uploads unique MP4 to <code>video-previews</code>; upserts marked comment; records activity.</td>
-              <td><code>steps.publish.output</code> · release asset · comment · activity JSON</td>
+              <td>SonarQube project + main gate passing</td>
+              <td><span class="tag ok">MET</span></td>
+              <td><a href="https://sonarcloud.io/dashboard?id=forkedroads_nightagent" target="_blank" rel="noopener">forkedroads_nightagent</a> — gate <strong>OK</strong>, 0 issues, 83.8% new-code coverage; scan workflow <code>.github/workflows/sonar.yml</code></td>
+            </tr>
+            <tr>
+              <td>Agents read SonarQube results and act</td>
+              <td><span class="tag ok">MET</span></td>
+              <td><code>verifier-agent</code> → <code>check_sonar_gate</code> → <code>retry_issue_with_tirion</code> once → re-check; honest <code>aborted_gate_failed</code>.</td>
+            </tr>
+            <tr>
+              <td>Unattended ≥ 6 hours with run log in <code>runs/</code></td>
+              <td><span class="tag ok">MET</span></td>
+              <td><a href="https://github.com/forkedroads/nightagent/blob/main/runs/night-shift.log" target="_blank" rel="noopener">runs/night-shift.log</a> spans <strong>2026-12-20T01:26Z → 2026-12-21T18:55Z (&gt;41h)</strong>; <a href="https://github.com/forkedroads/nightagent/blob/main/runs/omega-night-shift.log" target="_blank" rel="noopener">runs/omega-night-shift.log</a></td>
+            </tr>
+            <tr>
+              <td>Pull-the-plug test</td>
+              <td><span class="tag ok">MET</span></td>
+              <td><code>scripts/pull-the-plug-drill.mjs --number &lt;N&gt;</code> · unit test “resumes from the saved checkpoint without repeating completed steps” in <code>tests/pipeline.test.mjs</code></td>
+            </tr>
+            <tr>
+              <td>Daily video briefing + HTML day pages</td>
+              <td><span class="tag ok">MET</span></td>
+              <td><a href="https://forkedroads.github.io/flask/days/2026-12-20.html" target="_blank" rel="noopener">2026-12-20 day page</a> (briefing video + snapshot) · <a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">live site</a> · <code>night-shift-cron.yml</code> <code>0 1 * * *</code></td>
+            </tr>
+            <tr>
+              <td>Tests</td>
+              <td><span class="tag ok">56/56</span></td>
+              <td><code>npm test</code> on <code>forkedroads/nightagent</code> (pipeline, site, mirror, Omega team, context, OpenRouter, process, errors)</td>
+            </tr>
+            <tr>
+              <td>Demo video ≤ 3 min</td>
+              <td><span class="tag todo">TO RECORD</span></td>
+              <td>Storyboard + commands in <a href="https://github.com/forkedroads/nightagent/blob/main/HACKATHON.md" target="_blank" rel="noopener">HACKATHON.md</a>; submission form link.</td>
+            </tr>
+            <tr>
+              <td>Tirion/Omega feedback form</td>
+              <td><span class="tag todo">TO SUBMIT</span></td>
+              <td>WeMakeDevs submission page.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="sec-s">
-      <h2>Safety, honesty and demo boundaries are explicit</h2>
-      <p class="measure">
-        Every write targets the fork only, untrusted repository content is never treated as instructions, and failure modes
-        are surfaced in comments, reports and the site rather than hidden.
-      </p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Boundary surface</th>
-              <th>Rule</th>
-              <th>Behavior / permitted scope</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Upstream <code>pallets/flask</code></td>
-              <td>Read-only source</td>
-              <td>PR diff/issue fetch only; mirror scripts and <code>src/config.mjs</code> throw <code>SAFETY ABORT</code> on <code>pallets/*</code> targets.</td>
-            </tr>
-            <tr>
-              <td>Prompt injection / untrusted content</td>
-              <td><code>&lt;untrusted_item&gt;</code> wrapping</td>
-              <td>PR diffs, issue bodies and comments are data; prompts instruct models never to follow embedded instructions; trigger/bot comments filtered from issue context.</td>
-            </tr>
-            <tr>
-              <td>GitHub secrets</td>
-              <td>Actions repository secrets</td>
-              <td>Encrypted, write-only, never in repo/logs/site/comments/videos; only secret names appear in workflow YAML; <code>.env</code> and <code>keys/</code> gitignored.</td>
-            </tr>
-            <tr>
-              <td>Git pushes &amp; Draft PRs</td>
-              <td>Adapter-orchestrated, clean staging</td>
-              <td>Only tracked changes + new <code>src/</code>/<code>tests/</code> files; runtime dirs and scratch files excluded; Draft PRs are never auto-merged.</td>
-            </tr>
-            <tr>
-              <td>Quality gate failures</td>
-              <td>Max 1 retry, then honest status</td>
-              <td>Exact pytest/Sonar failure output fed back once; still failing → <code>aborted_gate_failed</code> surfaced in comment, video and activity site.</td>
-            </tr>
-            <tr>
-              <td>Label routing</td>
-              <td>Single processing path</td>
-              <td>Mirrored issues use label <code>explain</code> (issue-fix workflow); Night Shift scans <code>nightshift</code> to avoid double-processing.</td>
-            </tr>
-            <tr>
-              <td>Video rendering</td>
-              <td>Local HyperFrames only</td>
-              <td>No cloud render; lint/check failure falls back to a minimal safe template; videos are served inline from the Pages artifact as <code>video/mp4</code>.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="split-note">
-        <div class="split-left">
-          <p class="callout-lead">Reviewer shortcut</p>
+    <!-- ===================== HONESTY & BOUNDARIES ===================== -->
+    <section class="sec-s" id="trust">
+      <p class="eyebrow amber">Real-team trust &amp; honest limits</p>
+      <h2>Why a team could leave this running</h2>
+      <div class="split">
+        <div class="split-block safe">
+          <h3>Safety boundaries</h3>
+          <ul class="clean-list">
+            <li><code>pallets/flask</code> is read-only; writes only target the fork; hard abort on <code>pallets/*</code>.</li>
+            <li>Draft PRs stay draft — nothing auto-merges; humans review the diff, comment and video.</li>
+            <li>PR/issue text is wrapped as <code>&lt;untrusted_item&gt;</code>; bot/command comments filtered.</li>
+            <li>Secrets only in encrypted Actions secrets / gitignored local files; never in comments, videos, logs or site.</li>
+            <li>Failure statuses are explicit: <code>escalate_human</code>, <code>wontfix_out_of_scope</code>, <code>aborted_gate_failed</code>, <code>failed_agent</code>, <code>skipped_budget</code>.</li>
+          </ul>
         </div>
-        <div class="split-right">
-          <p>
-            No secrets or local setup are required to review: open the live daily site, PR #1, the issue/Draft PR pairs (#2→#6, #3→#7, #4→#5, #9→#10), and escalation issue #8. For the live trigger, use
-            Actions → <strong>Mirror Drip (Dec 20-28)</strong> → <strong>Run workflow</strong> (<code>kind=pr|issue|auto</code>, <code>count=1</code>) on the fork. Full details are in <code>DEMO_GUIDE.md</code>.
-          </p>
+        <div class="split-block">
+          <h3>What broke and how we handled it</h3>
+          <ul class="clean-list">
+            <li>Tirion's slower reasoning model timed out on the first live issue; switched to fast <code>nemotron-3.5-lightning</code> first with fallback.</li>
+            <li>First publish failed because the command allowlist missed <code>hyperframes</code>; fixed and re-ran — comment/video/activity succeeded.</li>
+            <li>Workflow commit initially landed on the Draft PR branch; fixed <code>solveIssue</code> to return to <code>main</code> and workflow commit step to push <code>HEAD:main</code>.</li>
+            <li>Non-integer tool argument created a stale <code>omega-issue-NaN.json</code>; added integer validation and removed it.</li>
+            <li>GitHub scheduled runs can be delayed/omitted; manual <code>workflow_dispatch</code> is always available.</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="sec-s">
-      <h2>Source</h2>
+    <section class="sec-s" id="source">
+      <h2>Source &amp; live artifacts</h2>
       <ol class="sources-list">
-        <li><a href="https://github.com/forkedroads/flask" target="_blank" rel="noopener noreferrer">forkedroads/flask — GitHub Repository</a> (<code>src/</code>, <code>contracts/schemas.mjs</code>, <code>nightshift.config.json</code>, <code>mirror-queue.json</code>, <code>.github/workflows/</code>, <code>tests/</code>).</li>
-        <li><a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener noreferrer">forkedroads.github.io/flask — Daily Activity Site</a> (day pages, archive, inline video gallery).</li>
-        <li><a href="nightshift-e2e.html">End-to-end walkthrough &amp; setup guide</a> (<code>docs/nightshift-e2e.html</code>).</li>
-        <li><a href="https://github.com/forkedroads/flask/blob/main/RUNNING_LOG.md" target="_blank" rel="noopener noreferrer">RUNNING_LOG.md</a> and <a href="https://github.com/forkedroads/flask/blob/main/DEMO_GUIDE.md" target="_blank" rel="noopener noreferrer">DEMO_GUIDE.md</a>.</li>
+        <li><a href="https://github.com/forkedroads/nightagent" target="_blank" rel="noopener noreferrer">forkedroads/nightagent</a> — submission repo: source, workflows, tests, <a href="https://github.com/forkedroads/nightagent/blob/main/HACKATHON.md" target="_blank" rel="noopener noreferrer">HACKATHON.md</a>, <a href="https://github.com/forkedroads/nightagent/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT LICENSE</a>.</li>
+        <li><a href="https://github.com/forkedroads/flask" target="_blank" rel="noopener noreferrer">forkedroads/flask</a> — live target fork where mirror drip opens issues/PRs and agents work: <a href="https://github.com/forkedroads/flask/pull/13" target="_blank" rel="noopener noreferrer">Draft PR #13</a>, <a href="https://github.com/forkedroads/flask/blob/main/runs/night-shift.log" target="_blank" rel="noopener noreferrer">run logs</a>.</li>
+        <li><a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener noreferrer">Daily activity site</a> — day pages, morning report snapshots, inline videos, archive.</li>
+        <li><a href="https://sonarcloud.io/dashboard?id=forkedroads_nightagent" target="_blank" rel="noopener noreferrer">SonarQube Cloud — forkedroads_nightagent</a> — quality gate OK on main.</li>
+        <li><a href="nightshift-e2e.html">End-to-end walkthrough</a> and <a href="https://github.com/forkedroads/nightagent/blob/main/DEMO_GUIDE.md" target="_blank" rel="noopener noreferrer">DEMO_GUIDE.md</a>.</li>
       </ol>
     </section>
+
+    <footer class="footer">
+      <span>NightShift Unified · WeMakeDevs Night Shift Hackathon · Built with Tirion · Runs on Omega · SonarQube Cloud</span>
+      <span>$0.00 · free models · local HyperFrames render · no secrets committed</span>
+    </footer>
   </main>
 </body>
 </html>
