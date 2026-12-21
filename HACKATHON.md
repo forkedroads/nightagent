@@ -8,7 +8,7 @@ Project: **NightShift Unified** — an overnight team of AI agents that triages 
 | Rule | Status | Where to verify |
 | --- | --- | --- |
 | Public GitHub repo, started during the hackathon | ✅ | https://github.com/forkedroads/nightagent (public, created 2026-12-21; first commits Dec 19–21, inside the Dec 17–23 window) |
-| Open-source license | ✅ | [`LICENSE`](LICENSE) (MIT) |
+| Open-source license | ✅ | [`LICENSE`](LICENSE) (MIT for the NightShift project in `forkedroads/nightagent`; the `forkedroads/flask` target fork keeps Flask's upstream BSD-3-Clause license) |
 | README explains what the agents do and how to run them | ✅ | [`README.md`](README.md) + this file |
 | No secrets committed | ✅ | `.env`, `keys/`, `.DS_Store`, `_site/`, `node_modules/`, `*.mp4` are gitignored and absent from the tree; secret-value and pattern scans passed before every push |
 | Built with **Tirion** | ✅ | `src/providers/tirion.mjs`, `nightshift.config.json` (`providers.tirion`), `.github/workflows/issue-fix-video.yml` and `.github/workflows/night-shift-cron.yml` install the Tirion CLI, run `tirion auth set openrouter`, and use `AGENT_PROVIDER=tirion` for every issue fix / Night Shift coding task. Tirion also authored [`tests/errors.test.mjs`](tests/errors.test.mjs) in a live headless session (`runs/tirion-build.log`, session `sess_962806532aad4932`) |
