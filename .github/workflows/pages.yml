@@ -27,6 +27,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'forkedroads/flask'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

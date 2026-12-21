@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   mirror:
+    if: github.repository == 'forkedroads/flask'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

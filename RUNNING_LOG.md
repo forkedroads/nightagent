@@ -37,7 +37,8 @@
 ## Log
 
 ### 2026-12-21 — Project repo made public; docs moved to nightagent GitHub Pages
-- Made `forkedroads/nightagent` public and enabled GitHub Pages from branch `main` / `docs` (legacy branch build; GitHub Actions remain disabled on this repo so scheduled workflows don't run there).
+- Made `forkedroads/nightagent` public and published the static project docs with GitHub Actions Pages via a dedicated `.github/workflows/docs-pages.yml` (artifact = `docs/`).
+- Guarded all pipeline/daily-site workflows with `if: github.repository == 'forkedroads/flask'` (and `docs-pages.yml` with `github.repository == 'forkedroads/nightagent'`) so the project repo never runs the scheduled mirror/night-shift pipelines while the fork keeps running them normally.
 - Live project docs: https://forkedroads.github.io/nightagent/ (landing) and https://forkedroads.github.io/nightagent/nightshift-e2e.html (walkthrough); README/DEMO_GUIDE links updated.
 - Removed the static docs publishing from the flask fork (`nightshift-docs/` deleted, `src/site/build.mjs` docs copy/nav links and `pages.yml` docs paths reverted); the fork Pages site remains dedicated to the daily Night Shift activity site.
 
