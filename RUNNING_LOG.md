@@ -5,14 +5,15 @@
 
 ---
 
-## Current Status (as of 2026-12-20)
+## Current Status (as of 2026-12-21)
 
 - **Codebase:** `/Users/forkedroads/development/workspace/nightagent` (source of truth)
 - **Fork clone:** `/Users/forkedroads/development/workspace/flask` (`origin` = `forkedroads/flask`, `upstream` = `pallets/flask`, read-only)
 - **Fork:** https://github.com/forkedroads/flask
-- **Tests:** `npm test` → 38/38 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs` + `tests/mirror.test.mjs`)
+- **Tests:** `npm test` → 41/41 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs` + `tests/mirror.test.mjs`)
+- **Daily morning briefing:** automatic at 01:00 UTC for the previous UTC day via `.github/workflows/night-shift-cron.yml` (`node src/shift.mjs morning-briefing`), built from that day's `activity/YYYY-MM-DD.json`; runs through `2026-12-28` (`shift.briefingEndDate` / `BRIEFING_END_DATE`)
 - **Mirror drip (Dec 20–28):** `mirror-queue.json` (9 upstream PRs + 18 synthetic issues), `scripts/mirror_next.mjs`, `.github/workflows/mirror-drip.yml` (`0 6,12,18 * * *` UTC + manual dispatch, ends 2026-12-28); Night Shift scans `shift.scanLabels=["nightshift"]` so `explain` stays reserved for issue-fix workflow
-- **Project repo:** https://github.com/forkedroads/nightagent (public; Actions disabled; static docs served by GitHub Pages from `main` `/docs`)
+- **Project repo:** https://github.com/forkedroads/nightagent (public; Actions enabled only for `docs-pages.yml`; all pipeline workflows are guarded to run only on `forkedroads/flask`; static docs served by GitHub Pages from `docs/`)
 - **Project docs:** https://forkedroads.github.io/nightagent/ and https://forkedroads.github.io/nightagent/nightshift-e2e.html
 - **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; day pages split into Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused — No Fix Attempted / Night Shift / Project Changes / Morning Report snapshot; videos inlined from `video-previews` release at build time as `video/mp4`)
 - **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
@@ -35,6 +36,14 @@
 ---
 
 ## Log
+
+### 2026-12-21 — Automatic daily morning briefing (01:00 UTC, through Dec 28)
+- Added a daily `0 1 * * *` UTC schedule to `.github/workflows/night-shift-cron.yml`; on that trigger the normal 45-min tick is skipped and `node src/shift.mjs morning-briefing` runs for the previous UTC day.
+- New `runMorningBriefing()` in `src/shift.mjs` builds the day summary from `activity/YYYY-MM-DD.json` (`stateFromActivityDay()` in `src/reporter.mjs`), writes `reports/morning-report-<date>.md`, renders/uploads `morning-briefing-<date>.mp4` to the `video-previews` release, and records a `night-shift` activity entry (`buildMorningBriefingActivityEntry()` in `src/activity.mjs`) so it appears in the day page's Night Shift section and report snapshot.
+- Added `shift.briefingEndDate: "2026-12-28"` (`BRIEFING_END_DATE` env override) so briefings run for Dec 19–28 and stop automatically after the Dec 28 briefing (created 2026-12-29 01:00 UTC).
+- Fixed report storyboard/report budget wording when `maxFixesPerShift` is unset (day-summary briefings show "Fix attempts: N").
+- Tests: `npm test` → 41/41 passing (added `stateFromActivityDay`, `runMorningBriefing`, and end-date skip tests).
+- First automatic run: 2026-12-22 01:00 UTC for `2026-12-21`; synced to `forkedroads/flask` (workflow + src + config + tests + docs).
 
 ### 2026-12-21 — Project repo made public; docs moved to nightagent GitHub Pages
 - Made `forkedroads/nightagent` public and published the static project docs with GitHub Actions Pages via a dedicated `.github/workflows/docs-pages.yml` (artifact = `docs/`).

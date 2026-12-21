@@ -295,6 +295,53 @@ export function buildNightShiftActivityEntry({
   };
 }
 
+export function buildMorningBriefingActivityEntry({
+  repo,
+  date,
+  state,
+  reportPath,
+  videoAssetName,
+  videoPath,
+  videoUrl,
+  timestamp = new Date().toISOString(),
+}) {
+  const processed = Array.isArray(state?.processed) ? state.processed : [];
+  const prs = processed.filter((item) => item.type === "pr").length;
+  const fixes = processed.filter((item) => item.type !== "pr" && item.decision === "proceed" && item.status === "completed").length;
+  const escalated = processed.filter((item) => item.decision === "escalate_human").length;
+  const refused = processed.filter(
+    (item) =>
+      item.type !== "pr" &&
+      ((item.decision && item.decision !== "proceed" && item.decision !== "escalate_human") ||
+        item.status === "skipped_budget"),
+  ).length;
+  const video = videoAssetName
+    ? {
+        assetName: videoAssetName,
+        localName: videoPath ? path.basename(videoPath) : null,
+        url: videoUrl || null,
+        poster: `media/${videoAssetName.replace(/\.mp4$/i, ".jpg")}`,
+      }
+    : null;
+  return {
+    id: `night-shift-${date}`,
+    timestamp,
+    kind: "night-shift",
+    repo: repo || "",
+    number: null,
+    title: `Morning Briefing — ${date}`,
+    url: repo ? `https://github.com/${repo}` : "",
+    status: "completed",
+    shiftId: state?.shiftId || null,
+    summary: shortText(
+      `Daily briefing for ${date}: ${prs} PR(s), ${fixes} issue fix(es), ${escalated} escalated, ${refused} refused.`,
+    ),
+    report: reportPath ? path.basename(reportPath) : null,
+    video,
+    cost: "$0.00",
+  };
+}
+
 export function buildTriageSummary(entry) {
   return shortText(entry.summary, 260);
 }

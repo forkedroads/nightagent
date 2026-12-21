@@ -128,6 +128,7 @@ Upstream `pallets/flask` has very few open items, so a curated drip keeps fresh 
   - Actions page: https://github.com/forkedroads/flask/actions/workflows/mirror-drip.yml
   - Uses built-in `GITHUB_TOKEN` (contents/issues/pull-requests write); no extra PAT needed.
 - Queue order is deterministic: PRs are consumed top-down; issues are consumed top-down. Manual runs consume from the same queue, so they shorten the reserve.
+- **Daily morning briefing:** `night-shift-cron.yml` also runs at `0 1 * * *` UTC and generates the previous day's briefing from `activity/YYYY-MM-DD.json` (`reports/morning-report-<date>.md` + `morning-briefing-<date>.mp4`), adding it to that day's Night Shift section and Morning Report snapshot. Runs through `2026-12-28` (`BRIEFING_END_DATE`).
 
 ### Manual demo injection options
 

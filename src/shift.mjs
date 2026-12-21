@@ -8,14 +8,16 @@ import { createGitHubClient } from "./github.mjs";
 import { createLLM } from "./llm/index.mjs";
 import { createLogger } from "./logger.mjs";
 import {
+  buildMorningBriefingActivityEntry,
   buildNightShiftActivityEntry,
   buildPipelineActivityEntry,
+  loadDay,
   recordActivity,
   utcDateKey,
 } from "./activity.mjs";
 import { createProvider } from "./providers/index.mjs";
 import { publishPipelineResult, uploadVideo } from "./publishers/github.mjs";
-import { generateMorningReport } from "./reporter.mjs";
+import { generateMorningReport, stateFromActivityDay } from "./reporter.mjs";
 import { runTriage } from "./triage.mjs";
 import { renderVideo } from "./video/hyperframes.mjs";
 
@@ -127,6 +129,56 @@ async function runGateStep({ logger, state, context, result, gatekeeper, provide
   }
   const outcome = gate.status === "failed" ? "aborted_gate_failed" : "completed";
   return { result, gate, retryAttempted, outcome };
+}
+
+export async function runMorningBriefing({ config, logger, deps = {}, date, now = () => new Date() }) {
+  const briefingDate = date || utcDateKey(new Date(now().getTime() - 24 * 3600 * 1000));
+  if (config.shift.briefingEndDate && briefingDate > config.shift.briefingEndDate) {
+    logger.info(`Morning briefing skipped: ${briefingDate} is after ${config.shift.briefingEndDate}.`);
+    return { skipped: true, date: briefingDate };
+  }
+  const fullDeps = { ...createDefaultDeps({ config, logger }), ...deps };
+  const activityDir = config.activity?.dir || "activity";
+  const day = loadDay(activityDir, briefingDate);
+  const state = stateFromActivityDay(day, { date: briefingDate, maxFixesPerShift: null });
+  const report = await generateMorningReport({
+    config,
+    logger,
+    state,
+    date: briefingDate,
+    renderVideoImpl: fullDeps.renderVideoImpl,
+    fsImpl: fullDeps.fsImpl,
+  });
+  let uploaded = null;
+  try {
+    uploaded = await uploadVideo({
+      config,
+      github: fullDeps.github,
+      logger,
+      filePath: report.videoPath,
+      assetName: `morning-briefing-${briefingDate}.mp4`,
+      fsImpl: fullDeps.fsImpl,
+    });
+  } catch (err) {
+    logger.warn(`Morning briefing upload failed: ${err.message}`);
+  }
+  try {
+    const entry = buildMorningBriefingActivityEntry({
+      repo: config.targetRepo,
+      date: briefingDate,
+      state,
+      reportPath: report.reportPath,
+      videoAssetName: uploaded?.assetName,
+      videoPath: report.videoPath,
+      videoUrl: uploaded?.url,
+      timestamp: now().toISOString(),
+    });
+    await fullDeps.recordActivity({ config, logger, entry, date: briefingDate });
+  } catch (err) {
+    logger.warn(`Morning briefing activity recording failed: ${err.message}`);
+  }
+  logger.info(`Morning briefing for ${briefingDate} created: ${report.reportPath}`);
+  return { skipped: false, date: briefingDate, ...report, uploaded };
 }
 
 export async function runPipeline({
@@ -466,6 +518,7 @@ const USAGE = [
   "Usage:",
   "  node src/shift.mjs run-once --type pr|issue --number <N> [--run-id <id>]",
   "  node src/shift.mjs night-shift [--tick]",
+  "  node src/shift.mjs morning-briefing [--date YYYY-MM-DD]",
   "  node src/shift.mjs resume <run-id>",
 ].join("\n");
 
@@ -511,6 +564,11 @@ export async function main(argv = process.argv.slice(2), { env = process.env, cw
     } else {
       await runNightShiftLoop({ config, logger });
     }
+    return 0;
+  }
+
+  if (command === "morning-briefing") {
+    await runMorningBriefing({ config, logger, date: flags.date });
     return 0;
   }
 

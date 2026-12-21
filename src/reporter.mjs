@@ -2,6 +2,55 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildReportStoryboard, renderVideo } from "./video/hyperframes.mjs";
 
+export function stateFromActivityDay(day, { date, maxFixesPerShift = null } = {}) {
+  const entries = Array.isArray(day?.entries) ? day.entries : [];
+  const processed = [];
+  for (const entry of entries) {
+    if (!entry || entry.kind === "night-shift") continue;
+    const videoUrl = entry.video?.url || entry.videoUrl || null;
+    if (entry.kind === "pr-review" || entry.kind === "pr-triage") {
+      processed.push({
+        type: "pr",
+        number: entry.number,
+        title: entry.title,
+        status: entry.status || "completed",
+        decision: entry.decision || (entry.kind === "pr-review" ? "proceed" : undefined),
+        verdict: entry.verdict || null,
+        risk: entry.risk || null,
+        draftPrUrl: entry.draftPrUrl || null,
+        videoUrl,
+        commentUrl: entry.commentUrl || null,
+      });
+    } else if (entry.kind === "issue-fix" || entry.kind === "issue-escalation" || entry.kind === "issue-refusal") {
+      processed.push({
+        type: "issue",
+        number: entry.number,
+        title: entry.title,
+        status: entry.status || "completed",
+        decision:
+          entry.decision ||
+          (entry.kind === "issue-escalation"
+            ? "escalate_human"
+            : entry.kind === "issue-refusal"
+              ? "wontfix_out_of_scope"
+              : "proceed"),
+        risk: entry.risk || null,
+        draftPrUrl: entry.draftPrUrl || null,
+        videoUrl,
+        commentUrl: entry.commentUrl || null,
+      });
+    }
+  }
+  return {
+    shiftId: `day-summary-${date}`,
+    startedAt: `${date}T00:00:00.000Z`,
+    date,
+    fixesUsed: processed.filter((item) => item.type === "issue" && item.decision === "proceed").length,
+    maxFixesPerShift,
+    processed,
+  };
+}
+
 function issueOutcome(item) {
   if (item.decision === "escalate_human") return "Escalated to human — no fix attempted";
   if (item.decision && item.decision !== "proceed") return `Refused (${item.decision}) — no fix attempted`;
@@ -52,7 +101,7 @@ export function buildMorningReportMarkdown(state) {
     `- **Shift:** ${state.shiftId || "night-shift"}`,
     `- **Started:** ${state.startedAt || "n/a"}`,
     `- **Items processed:** ${processed.length}`,
-    `- **Fixes used:** ${state.fixesUsed ?? 0} / ${state.maxFixesPerShift ?? "n/a"}`,
+    `- **Fixes used:** ${state.fixesUsed ?? 0}${state.maxFixesPerShift !== null && state.maxFixesPerShift !== undefined ? ` / ${state.maxFixesPerShift}` : ""}`,
     "",
     "## Summary",
     "",

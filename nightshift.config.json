@@ -59,7 +59,8 @@
     "durationHours": 6,
     "maxFixesPerShift": 2,
     "scanLabels": ["nightshift"],
-    "itemsPerTick": 1
+    "itemsPerTick": 1,
+    "briefingEndDate": "2026-12-28"
   },
   "sonar": {
     "host": "https://sonarcloud.io",

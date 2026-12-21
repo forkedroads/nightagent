@@ -66,6 +66,7 @@ export const DEFAULT_CONFIG = {
     maxFixesPerShift: 2,
     scanLabels: ["nightshift"],
     itemsPerTick: 1,
+    briefingEndDate: "2026-12-28",
   },
   sonar: {
     host: "https://sonarcloud.io",
@@ -226,6 +227,7 @@ function buildEnvOverrides(env) {
   if (env.MAX_FIXES_PER_SHIFT) overrides.shift.maxFixesPerShift = numberFromEnv(env.MAX_FIXES_PER_SHIFT, undefined);
   if (env.SHIFT_INTERVAL_MINUTES) overrides.shift.intervalMinutes = numberFromEnv(env.SHIFT_INTERVAL_MINUTES, undefined);
   if (env.SHIFT_DURATION_HOURS) overrides.shift.durationHours = numberFromEnv(env.SHIFT_DURATION_HOURS, undefined);
+  if (env.BRIEFING_END_DATE) overrides.shift.briefingEndDate = env.BRIEFING_END_DATE;
 
   if (env.SONAR_HOST) overrides.sonar.host = env.SONAR_HOST;
   if (env.SONAR_POLL_INTERVAL_MS) overrides.sonar.pollIntervalMs = numberFromEnv(env.SONAR_POLL_INTERVAL_MS, undefined);

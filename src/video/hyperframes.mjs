@@ -319,7 +319,9 @@ export function buildReportStoryboard(state) {
         `Shift: ${state.shiftId || "night-shift"}`,
         `Items processed: ${processed.length}`,
         `PRs ${prs.length} · Issue fixes ${fixes.length} · Escalated ${escalated.length} · Refused ${refused.length}`,
-        `Fix budget used: ${state.fixesUsed || 0} / ${state.maxFixesPerShift ?? "n/a"}`,
+        state.maxFixesPerShift !== null && state.maxFixesPerShift !== undefined
+          ? `Fix budget used: ${state.fixesUsed || 0} / ${state.maxFixesPerShift}`
+          : `Fix attempts: ${state.fixesUsed || 0}`,
       ],
     },
     {

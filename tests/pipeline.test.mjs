@@ -31,8 +31,8 @@ import {
   uploadVideo,
   upsertComment,
 } from "../src/publishers/github.mjs";
-import { buildMorningReportMarkdown, generateMorningReport } from "../src/reporter.mjs";
-import { runNightShiftTick, runPipeline } from "../src/shift.mjs";
+import { buildMorningReportMarkdown, generateMorningReport, stateFromActivityDay } from "../src/reporter.mjs";
+import { runMorningBriefing, runNightShiftTick, runPipeline } from "../src/shift.mjs";
 import { runTriage, validateReviewerResult, validateScreenerResult, wrapUntrusted } from "../src/triage.mjs";
 import {
   buildCompositionHtml,
@@ -1230,6 +1230,141 @@ test("reporter: generateMorningReport writes markdown and video", async () => {
   assert.ok(fs.existsSync(result.reportPath));
   assert.ok(fs.existsSync(result.videoPath));
   assert.match(fs.readFileSync(result.reportPath, "utf8"), /Night Shift Morning Report/);
+});
+
+test("reporter: stateFromActivityDay summarizes PR and issue activity entries", () => {
+  const state = stateFromActivityDay(
+    {
+      date: "2026-12-21",
+      entries: [
+        {
+          id: "pr-11",
+          kind: "pr-review",
+          number: 11,
+          title: "Demo PR",
+          status: "completed",
+          decision: "proceed",
+          verdict: "approve",
+          video: { url: "https://example.test/pr-11.mp4" },
+        },
+        {
+          id: "issue-9",
+          kind: "issue-fix",
+          number: 9,
+          title: "Demo issue",
+          status: "completed",
+          decision: "proceed",
+          draftPrUrl: "https://example.test/pr/10",
+        },
+        {
+          id: "issue-8",
+          kind: "issue-escalation",
+          number: 8,
+          title: "Escalated issue",
+          status: "completed",
+          decision: "escalate_human",
+        },
+        { id: "night-shift-2026-12-21", kind: "night-shift", title: "Existing briefing" },
+      ],
+    },
+    { date: "2026-12-21" },
+  );
+  assert.equal(state.shiftId, "day-summary-2026-12-21");
+  assert.equal(state.processed.length, 3);
+  assert.equal(state.fixesUsed, 1);
+  assert.equal(state.maxFixesPerShift, null);
+  assert.equal(state.processed[0].type, "pr");
+  assert.equal(state.processed[0].verdict, "approve");
+  assert.equal(state.processed[0].videoUrl, "https://example.test/pr-11.mp4");
+  assert.equal(state.processed[1].draftPrUrl, "https://example.test/pr/10");
+  assert.equal(state.processed[2].decision, "escalate_human");
+  const markdown = buildMorningReportMarkdown(state);
+  assert.match(markdown, /Pull requests reviewed:\*\* 1/);
+  assert.match(markdown, /Issue fixes completed:\*\* 1/);
+  assert.match(markdown, /Issues escalated to human \(no fix attempted\):\*\* 1/);
+  assert.doesNotMatch(markdown, /\/ n\/a/);
+  const storyboard = buildReportStoryboard(state);
+  assert.equal(storyboard[0].bullets[3], "Fix attempts: 1");
+});
+
+test("shift: runMorningBriefing builds previous-day report from activity and records briefing entry", async () => {
+  const dir = tmpDir();
+  const config = makeConfig({}, dir);
+  config.activity.syncRemote = false;
+  const activityDir = path.join(dir, "activity");
+  fs.mkdirSync(activityDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(activityDir, "2026-12-21.json"),
+    JSON.stringify({
+      date: "2026-12-21",
+      entries: [
+        {
+          id: "pr-11",
+          kind: "pr-review",
+          number: 11,
+          title: "Demo PR",
+          status: "completed",
+          decision: "proceed",
+          verdict: "approve",
+          timestamp: "2026-12-21T01:48:17.230Z",
+        },
+      ],
+    }),
+  );
+  const recorded = [];
+  const result = await runMorningBriefing({
+    config,
+    logger: { info() {}, warn() {} },
+    now: () => new Date("2026-12-22T01:00:05.000Z"),
+    deps: {
+      recordActivity: async ({ entry, date }) => {
+        recorded.push({ entry, date });
+      },
+      renderVideoImpl: async ({ outputPath }) => {
+        await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
+        await fs.promises.writeFile(outputPath, "briefing");
+        return { outputPath };
+      },
+      github: {
+        getReleaseByTag: async () => ({ id: 7 }),
+        listReleaseAssets: async () => [],
+        uploadReleaseAsset: async (_id, name) => ({
+          id: 99,
+          browser_download_url: `https://github.com/demo-user/flask/releases/download/video-previews/${name}`,
+        }),
+      },
+    },
+  });
+  assert.equal(result.skipped, false);
+  assert.equal(result.date, "2026-12-21");
+  const reportPath = path.join(dir, "reports", "morning-report-2026-12-21.md");
+  assert.ok(fs.existsSync(reportPath));
+  assert.match(fs.readFileSync(reportPath, "utf8"), /#11/);
+  assert.equal(recorded.length, 1);
+  assert.equal(recorded[0].date, "2026-12-21");
+  assert.equal(recorded[0].entry.id, "night-shift-2026-12-21");
+  assert.equal(recorded[0].entry.kind, "night-shift");
+  assert.equal(recorded[0].entry.report, "morning-report-2026-12-21.md");
+  assert.equal(recorded[0].entry.video.assetName, "morning-briefing-2026-12-21.mp4");
+  assert.equal(
+    recorded[0].entry.video.url,
+    "https://github.com/demo-user/flask/releases/download/video-previews/morning-briefing-2026-12-21.mp4",
+  );
+});
+
+test("shift: runMorningBriefing stops after briefingEndDate", async () => {
+  const config = makeConfig({}, tmpDir());
+  config.shift.briefingEndDate = "2026-12-28";
+  const logs = [];
+  const result = await runMorningBriefing({
+    config,
+    logger: { info: (message) => logs.push(message), warn() {} },
+    now: () => new Date("2026-12-30T01:00:00.000Z"),
+    deps: {},
+  });
+  assert.equal(result.skipped, true);
+  assert.equal(result.date, "2026-12-29");
+  assert.match(logs[0], /skipped/);
 });
 
 test("github client: sends auth headers and handles raw diff and 404 release lookup", async () => {
