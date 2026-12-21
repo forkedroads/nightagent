@@ -630,6 +630,7 @@ export function createOmegaNightShiftTeam({
   }
 
   function onEvent(event) {
+    if (event.kind === "workflow.model.stream") return;
     const ts = new Date().toISOString();
     appendLine(omegaLog, `[${ts}] [OMEGA] ${eventLine(event)}`);
     appendLine(omegaEvents, JSON.stringify({ loggedAt: ts, ...event }));

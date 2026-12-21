@@ -69,11 +69,22 @@ jobs:
         run: |
           node src/shift.mjs omega-issue --number "$ISSUE_NUMBER"
 
+      - name: Commit updated checkpoints, Omega logs & reports
+        if: always()
+        run: |
+          git config user.name "nightshift-bot"
+          git config user.email "nightshift-bot@users.noreply.github.com"
+          git checkout main || git checkout -B main origin/main
+          git add checkpoints/ runs/ reports/ || true
+          git diff --cached --quiet || git commit -m "chore(nightshift): update issue run logs & checkpoints [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
+
       - name: Upload Issue Explainer Video Artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: issue-${{ github.event.issue.number }}-explainer-video
+          name: issue-${{ github.event.issue.number || github.event.client_payload.number }}-explainer-video
           path: reports/*.mp4
           retention-days: 14
           if-no-files-found: warn

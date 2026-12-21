@@ -10,14 +10,15 @@
 - **Codebase:** `/Users/forkedroads/development/workspace/nightagent` (source of truth)
 - **Fork clone:** `/Users/forkedroads/development/workspace/flask` (`origin` = `forkedroads/flask`, `upstream` = `pallets/flask`, read-only)
 - **Fork:** https://github.com/forkedroads/flask
-- **Tests:** `npm test` → 41/41 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs` + `tests/mirror.test.mjs`)
+- **Tests:** `npm test` → 51/51 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs` + `tests/mirror.test.mjs`); `npm run test:coverage` → `coverage/lcov.info`
+- **Hackathon compliance:** WeMakeDevs Night Shift rules mapped in [`HACKATHON.md`](HACKATHON.md); MIT `LICENSE`; SonarQube Cloud project `forkedroads_nightagent` (https://sonarcloud.io/dashboard?id=forkedroads_nightagent) gate **OK** on `main`, 0 open issues, new-code coverage 83.4%; scan workflow `.github/workflows/sonar.yml`; Omega agent team in `src/omega/night-shift-team.mjs`; pull-the-plug drill `scripts/pull-the-plug-drill.mjs`
 - **Daily morning briefing:** automatic at 01:00 UTC for the previous UTC day via `.github/workflows/night-shift-cron.yml` (`node src/shift.mjs morning-briefing`), built from that day's `activity/YYYY-MM-DD.json`; runs through `2026-12-28` (`shift.briefingEndDate` / `BRIEFING_END_DATE`)
 - **Mirror drip (Dec 20–28):** `mirror-queue.json` (9 upstream PRs + 18 synthetic issues), `scripts/mirror_next.mjs`, `.github/workflows/mirror-drip.yml` (`0 6,12,18 * * *` UTC + manual dispatch, ends 2026-12-28); Night Shift scans `shift.scanLabels=["nightshift"]` so `explain` stays reserved for issue-fix workflow
 - **Project repo:** https://github.com/forkedroads/nightagent (public; Actions enabled only for `docs-pages.yml`; all pipeline workflows are guarded to run only on `forkedroads/flask`; static docs served by GitHub Pages from `docs/`)
 - **Project docs:** https://forkedroads.github.io/nightagent/ and https://forkedroads.github.io/nightagent/nightshift-e2e.html
 - **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; day pages split into Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused — No Fix Attempted / Night Shift / Project Changes / Morning Report snapshot; videos inlined from `video-previews` release at build time as `video/mp4`)
 - **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
-- **Coding agent in workflows:** PR review uses OpenCode v2 (`@opencode/cli`, `--standalone --auto`); issue explain/fix (`issue-fix-video.yml`) and Night Shift (`night-shift-cron.yml`) use Tirion (`AGENT_PROVIDER=tirion`, Night Shift mode provider)
+- **Coding agent in workflows:** PR review uses OpenCode v2 (`@opencode/cli`, `--standalone --auto`); issue explain/fix (`issue-fix-video.yml`) and Night Shift (`night-shift-cron.yml`) run the **Omega agent team** (`src/omega/night-shift-team.mjs`, `@future-agi/omega-core`) with **Tirion** (`AGENT_PROVIDER=tirion`) as the coding agent and **SonarQube** as verifier. Omega checkpoints/logs: `checkpoints/omega-*.json`, `runs/omega-night-shift.log`, `runs/omega-night-shift-events.jsonl`
 - **Verified demo flows:**
   - PR review + video: PR #1 green checks (`pr-review-video` pass, SonarCloud pass, merge state CLEAN) — https://github.com/forkedroads/flask/pull/1
   - Issue auto-fixes → Draft PRs: issue #4 → Draft PR #5 (`src/flask/config.py` + regression test), issue #2 → Draft PR #6 (Cloudflare docs link), issue #3 → Draft PR #7 (docstring cleanup) — tests passed, Sonar gate OK
@@ -36,6 +37,15 @@
 ---
 
 ## Log
+
+### 2026-12-21 — Hackathon compliance: Omega agent team, Tirion, SonarQube project, license, drill
+- Added `LICENSE` (MIT) and `HACKATHON.md` (rules mapping, run instructions, 3-minute demo storyboard); README now has a hackathon section and 51-test quick start.
+- Created SonarQube Cloud project `forkedroads_nightagent` (public) and `.github/workflows/sonar.yml` (tests + coverage + `SonarSource/sonarqube-scan-action@v6` on push/PR). Fixed all Sonar findings (regex ReDoS/control chars, sort comparator, PATH/log/command hardening) and added tests for context/OpenRouter/process/Omega paths; main gate is **OK** with 0 open issues and new-code coverage 83.4%.
+- Added `src/omega/night-shift-team.mjs`: Omega `defineWorkflow` + `AgentWorkflowRunner` + `OmegaRuntime` team (`triage-agent` → `fixer-agent` → `verifier-agent` → `reporter-agent`) with tools `triage_issue`, `solve_issue_with_tirion`, `check_sonar_gate`, `retry_issue_with_tirion`, `publish_result`; atomic Omega checkpoint per superstep and readable event logs.
+- New CLI commands: `omega-night-shift --tick`, `omega-issue --number N`, `omega-resume --checkpoint <file>`; `night-shift-cron.yml` and `issue-fix-video.yml` now run the Omega team and commit checkpoints/logs to `main` (workflow commit step checks out `main`, uses `--autostash`, and pushes `HEAD:main`).
+- Added `scripts/pull-the-plug-drill.mjs`: spawns the Omega workflow, kills it with `SIGKILL` during the fix step, then resumes from the saved checkpoint; covered by unit test “resumes from the saved checkpoint without repeating completed steps”.
+- Fixed `solveIssue` to return the working tree to the base branch after pushing the Draft PR (previously the workflow commit landed on the `nightshift/issue-*` branch).
+- Switched Tirion model order to `openrouter/nvidia/nemotron-3.5-lightning:free` first (fast tool-calling) with `recursive/flint-v1.1:free` fallback; improved CLI error excerpts to keep the tail of long output; filtered Omega `workflow.model.stream` deltas out of logs.
 
 ### 2026-12-21 — Issue workflow switched to Tirion (Night Shift mode provider)
 - `issue-fix-video.yml` now installs the Tirion CLI, runs `tirion auth set openrouter`, and sets `AGENT_PROVIDER: tirion` (previously OpenCode) while keeping the same event triggers (`explain` label, `/explain-video`, `mirror-issue` dispatch).

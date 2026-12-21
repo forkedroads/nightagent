@@ -16,6 +16,20 @@ Every run also feeds a **daily activity website** published with GitHub Pages, w
 
 ---
 
+## Night Shift Hackathon (WeMakeDevs × Sonar × Future AGI)
+
+Built for the **Night Shift** hackathon (Dec 17–23, 2026): *build AI agents that work while you sleep*.
+
+- **Built with Tirion** (Sonar's coding agent): every issue fix and Night Shift coding task runs through Tirion (`AGENT_PROVIDER=tirion`; workflows install the Tirion CLI and run `tirion auth set openrouter`).
+- **Runs on Omega** (Future AGI): the issue / Night Shift crew is an Omega agent team in [`src/omega/night-shift-team.mjs`](src/omega/night-shift-team.mjs) — `defineWorkflow` + `AgentWorkflowRunner` + `OmegaRuntime`, with **triage-agent → fixer-agent (Tirion) → verifier-agent (SonarQube) → reporter-agent** and crash-safe checkpoints.
+- **SonarQube Cloud:** https://sonarcloud.io/dashboard?id=forkedroads_nightagent — quality gate **Passed** on `main`, 0 open issues, new-code coverage ≥ 80% (scan workflow: `.github/workflows/sonar.yml`).
+- **Unattended run log:** [`runs/night-shift.log`](runs/night-shift.log) and [`runs/omega-night-shift.log`](runs/omega-night-shift.log) (45-min cron + 01:00 UTC morning briefing on `forkedroads/flask`; logs committed to the repo).
+- **Pull-the-plug test:** `node scripts/pull-the-plug-drill.mjs --number <N>` kills the Omega workflow mid-fix and resumes from the saved Omega checkpoint without repeating completed steps.
+- **Open-source license:** [`LICENSE`](LICENSE) (MIT).
+- **Full rules mapping, run instructions, and 3-minute demo storyboard:** [`HACKATHON.md`](HACKATHON.md).
+
+---
+
 ## The 5-step pipeline
 
 | Step | Module | What it does |
@@ -28,7 +42,8 @@ Every run also feeds a **daily activity website** published with GitHub Pages, w
 
 Plus:
 
-- **Checkpointing & resume:** `src/checkpoint.mjs` atomic temp+rename JSON; `PAUSE_FOR_DRILL=1` pauses after Step 2; `resume <run-id>` logs `[SKIP] collect` / `[SKIP] triage`.
+- **Omega agent team (Night Shift mode):** `src/omega/night-shift-team.mjs` defines a 4-agent Omega workflow (`triage-agent`, `fixer-agent`, `verifier-agent`, `reporter-agent`) on `@future-agi/omega-core`. Tools wrap the existing pipeline stages: `triage_issue`, `solve_issue_with_tirion`, `check_sonar_gate`, `retry_issue_with_tirion`, `publish_result`. Every superstep writes an Omega checkpoint (`checkpoints/omega-*.json`); every event is logged to `runs/omega-night-shift.log` and `runs/omega-night-shift-events.jsonl`. Resume with `node src/shift.mjs omega-resume --checkpoint <file>`; run the pull-the-plug drill with `node scripts/pull-the-plug-drill.mjs --number <N>`.
+- **Checkpointing & resume:** `src/checkpoint.mjs` atomic temp+rename JSON; `PAUSE_FOR_DRILL=1` pauses after Step 2; `resume <run-id>` logs `[SKIP] collect` / `[SKIP] triage` (legacy pipeline).
 - **Night Shift:** `night-shift --tick` scans open issues with `shift.scanLabels` (default `explain`), processes **1 item/tick**, fixes-only `MAX_FIXES_PER_SHIFT` budget, persistent `checkpoints/night-shift-state.json`, dated `reports/morning-report-<date>.md` + `morning-briefing-<date>.mp4` (uploaded to release), and a clear PR-vs-Issue / fix-vs-escalation report.
 - **Daily activity site:** `src/activity.mjs` + `src/site/` + `.github/workflows/pages.yml`.
 - **Periodic mirror drip (Dec 20–28):** `mirror-queue.json` + `scripts/mirror_next.mjs` + `.github/workflows/mirror-drip.yml`.
@@ -97,31 +112,37 @@ Workflow env stays minimal: `AGENT_PROVIDER`, `LLM_BACKEND`, secrets, `TARGET_RE
 ```text
 ├── .github/workflows/
 │   ├── pr-review-video.yml      # PR review + video (opencode)
-│   ├── issue-fix-video.yml      # Issue explain/fix + Draft PR + video (tirion)
-│   ├── night-shift-cron.yml     # 45-min Night Shift tick (tirion)
+│   ├── issue-fix-video.yml      # Issue explain/fix + Draft PR + video (Omega team + Tirion)
+│   ├── night-shift-cron.yml     # 45-min Night Shift tick + 01:00 UTC briefing (Omega team + Tirion)
 │   ├── mirror-drip.yml          # Scheduled/on-demand mirror queue (Dec 20-28)
-│   └── pages.yml                # Build + deploy daily activity site
+│   ├── sonar.yml                # SonarQube Cloud scan + coverage (nightagent repo)
+│   ├── docs-pages.yml           # Deploy static project docs (nightagent Pages)
+│   └── pages.yml                # Build + deploy daily activity site (fork)
 ├── contracts/schemas.mjs        # Shared JSON validators
 ├── src/
 │   ├── config.mjs  logger.mjs  checkpoint.mjs  context.mjs  triage.mjs
 │   ├── gatekeeper.mjs  github.mjs  json.mjs  process.mjs  activity.mjs
 │   ├── llm/ (index.mjs, errors.mjs, backends/omega.mjs, backends/openrouter.mjs)
+│   ├── omega/night-shift-team.mjs  # Omega AgentWorkflowRunner team + checkpoint/resume
 │   ├── providers/ (agent.mjs, opencode.mjs, tirion.mjs, index.mjs)
 │   ├── video/hyperframes.mjs
 │   ├── publishers/github.mjs
 │   ├── reporter.mjs
-│   ├── shift.mjs                # CLI: run-once | night-shift [--tick] | resume
+│   ├── shift.mjs                # CLI: run-once | night-shift | omega-night-shift | omega-issue | omega-resume | morning-briefing | resume
 │   └── site/ (build.mjs, markdown.mjs)
 ├── activity/                    # activity/YYYY-MM-DD.json + index.json
-├── tests/ (pipeline.test.mjs, site.test.mjs, mirror.test.mjs)   # 38 node:test tests
-├── scripts/ (mirror_pr.sh, mirror_issue.py, mirror_next.mjs)
-├── mirror-queue.json            # Curated drip queue (9 PRs + 18 issues, ends 2026-12-28)
+├── tests/ (pipeline.test.mjs, site.test.mjs, mirror.test.mjs)   # 51 node:test tests
+├── scripts/ (mirror_pr.sh, mirror_issue.py, mirror_next.mjs, pull-the-plug-drill.mjs)
+├── mirror-queue.json            # Curated drip queue (8 PRs + 18 issues, ends 2026-12-28)
 ├── reports/                     # dated morning reports / local videos
-├── checkpoints/  runs/
+├── checkpoints/  runs/          # Omega checkpoints + run logs (committed as hackathon evidence)
 ├── docs/nightshift-e2e.html     # Visual end-to-end walkthrough + setup
+├── HACKATHON.md                 # Hackathon rules checklist + demo storyboard
+├── LICENSE                      # MIT
+├── sonar-project.properties     # SonarQube Cloud project config (forkedroads_nightagent)
 ├── RUNNING_LOG.md               # Running log of major changes
 ├── nightshift.config.json
-├── package.json / package-lock.json   # Node >=22.19, hyperframes@0.10.52 pinned
+├── package.json / package-lock.json   # Node >=22.19, hyperframes@0.10.52, @future-agi/omega-{core,sdk,memory}
 ├── PREREQUISITES.md  DEMO_GUIDE.md  SPEC.md
 └── .env.example
 ```
@@ -131,10 +152,17 @@ Workflow env stays minimal: `AGENT_PROVIDER`, `LLM_BACKEND`, secrets, `TARGET_RE
 ## Quick start
 
 1. Complete [`PREREQUISITES.md`](PREREQUISITES.md) (fork `pallets/flask`, OpenRouter key, SonarQube Cloud project, local tooling, secrets). Also enable on the fork: **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**, and set **Pages → Build and deployment → Source = GitHub Actions**.
-2. `npm install` and `npm test` (38 tests).
+2. `npm install` and `npm test` (51 tests); `npm run test:coverage` writes `coverage/lcov.info` for SonarQube.
 3. Local config: copy `.env.example` → `.env` and fill `TARGET_REPO`, `GITHUB_TOKEN`, `OPENROUTER_API_KEY`, `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`.
 4. Run locally:
    ```bash
+   # Omega agent team (Night Shift mode; Tirion coding agent + SonarQube verifier)
+   node --env-file=.env src/shift.mjs omega-issue --number <N>
+   node --env-file=.env src/shift.mjs omega-night-shift --tick
+   node --env-file=.env src/shift.mjs omega-resume --checkpoint checkpoints/omega-issue-<N>-checkpoint.json
+   node --env-file=.env scripts/pull-the-plug-drill.mjs --number <N>
+
+   # Legacy single-pipeline / PR review commands
    node --env-file=.env src/shift.mjs run-once --type pr --number <N>
    node --env-file=.env src/shift.mjs run-once --type issue --number <N>
    node --env-file=.env src/shift.mjs night-shift --tick
@@ -168,3 +196,7 @@ See [`RUNNING_LOG.md`](RUNNING_LOG.md) for the full chronology, and [`docs/night
 - The fork's Night Shift cron runs every 45 minutes and commits `checkpoints/`, `runs/`, `reports/` to `main`; pull/rebase before pushing and disable the cron during clean demo prep if desired.
 - OpenRouter model tiers have daily request limits; workflows use lean/direct requests and working fallback chains.
 - Morning reports are historical shift snapshots — later issue/PR runs may supersede outcomes shown in the snapshot; current outcomes are always in the activity sections above.
+
+## License
+
+[MIT](LICENSE) © 2026 forkedroads.

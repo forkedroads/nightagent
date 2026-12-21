@@ -50,7 +50,7 @@
       "env": {
         "TIRION_BUILD_PROVIDER_PROFILE": "openrouter"
       },
-      "models": ["openrouter/recursive/flint-v1.1:free"],
+      "models": ["openrouter/nvidia/nemotron-3.5-lightning:free", "openrouter/recursive/flint-v1.1:free"],
       "timeoutMs": 330000
     }
   },

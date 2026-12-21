@@ -306,6 +306,10 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
       if (fullDiff.code === 0 && fullDiff.stdout?.trim()) solutionDiff = fullDiff.stdout;
     }
 
+    // Return the working tree to the base branch so later workflow steps (logs/checkpoints commit)
+    // never land on the Draft PR branch.
+    await git(["checkout", baseBranch], { allowFail: true });
+
     const result = {
       problemSummary: candidate.problemSummary,
       rootCause: candidate.rootCause,
