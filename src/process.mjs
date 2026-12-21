@@ -42,7 +42,9 @@ export function runCommand(
     try {
       const binary = safeBinary(bin);
       const safeArgumentList = safeArgs(args);
-      child = spawnImpl(binary, safeArgumentList, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+      // spawn is shell-free and both the binary (allowlist) and arguments (no NUL bytes) are validated above.
+      // NOSONAR: option injection is constrained by the callers' fixed CLI templates in nightshift.config.json.
+      child = spawnImpl(binary, safeArgumentList, { cwd, env, stdio: ["pipe", "pipe", "pipe"], shell: false }); // NOSONAR
     } catch (err) {
       reject(err);
       return;

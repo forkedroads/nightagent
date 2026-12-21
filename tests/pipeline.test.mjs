@@ -15,6 +15,8 @@ import {
   toOpenCodeModel,
 } from "../src/config.mjs";
 import { isStepDone, loadCheckpoint, markStep, saveCheckpoint } from "../src/checkpoint.mjs";
+import { collectContext } from "../src/context.mjs";
+import { createOpenRouterBackend } from "../src/llm/backends/openrouter.mjs";
 import { createGatekeeper } from "../src/gatekeeper.mjs";
 import { createGitHubClient } from "../src/github.mjs";
 import { extractJson } from "../src/json.mjs";
@@ -1787,6 +1789,140 @@ test("omega team: runs issue through triage, Tirion fix, Sonar gate, publish and
   assert.match(omegaLog, /checkpoint/);
   assert.ok(fs.existsSync(path.join(dir, "checkpoints", "omega-issue-7-checkpoint.json")));
   assert.ok(fs.existsSync(path.join(dir, "runs", "omega-night-shift-events.jsonl")));
+});
+
+test("context: collects issue and PR context with filtering, truncation, and diff fallback", async () => {
+  const config = makeConfig();
+  config.limits.maxIssueBodyChars = 20;
+  config.limits.maxCommentChars = 30;
+  config.limits.maxFiles = 2;
+  const warnings = [];
+  const logger = { info() {}, warn: (message) => warnings.push(message) };
+  const issueGithub = fakeGithub({
+    async getIssue(number) {
+      return {
+        number,
+        title: "Crash on empty input",
+        body: "x".repeat(100),
+        labels: ["explain", { name: "nightshift" }],
+        user: { login: "alice" },
+        html_url: "https://example.test/issues/7",
+      };
+    },
+    async listIssueComments() {
+      return [
+        { body: "/explain-video", user: { login: "alice", type: "User" } },
+        { body: "bot note", user: { login: "github-actions[bot]", type: "Bot" } },
+        { body: "old comment <!-- nightshift:issue-fix -->", user: { login: "alice", type: "User" } },
+        { body: "Human comment", user: { login: "bob", type: "User" } },
+      ];
+    },
+    async request() {
+      return {
+        tree: [
+          { type: "tree", path: "src" },
+          { type: "blob", path: "src/app.py" },
+          { type: "blob", path: "README.md" },
+        ],
+      };
+    },
+  });
+  const issue = await collectContext({ config, github: issueGithub, type: "issue", number: 7, logger });
+  assert.equal(issue.type, "issue");
+  assert.deepEqual(issue.labels, ["explain", "nightshift"]);
+  assert.match(issue.body, /\[truncated 80 chars\]/);
+  assert.equal(issue.comments.length, 1);
+  assert.equal(issue.comments[0].body, "Human comment");
+  assert.match(issue.treeSummary, /file src\/app\.py/);
+
+  const prGithub = fakeGithub({
+    async getPullRequest(number) {
+      return {
+        number,
+        title: "Fix edge case",
+        body: "Body",
+        user: { login: "carol" },
+        base: { ref: "main" },
+        head: { ref: "feature", sha: "abc123" },
+        html_url: "https://example.test/pull/8",
+        draft: false,
+        changed_files: 1,
+        additions: 3,
+        deletions: 1,
+      };
+    },
+    async listPullRequestFiles() {
+      return [{ filename: "src/app.py", status: "modified", additions: 3, deletions: 1, patch: "@@ -1 +1 @@" }];
+    },
+    async getPullRequestDiff() {
+      throw new Error("diff unavailable");
+    },
+  });
+  const pr = await collectContext({ config, github: prGithub, type: "pr", number: 8, logger });
+  assert.equal(pr.type, "pr");
+  assert.equal(pr.title, "Fix edge case");
+  assert.match(pr.diff, /diff --git a\/src\/app\.py/);
+  assert.equal(pr.files.length, 1);
+  assert.ok(warnings.some((message) => /Could not fetch PR diff/.test(message)));
+  await assert.rejects(() => collectContext({ config, github: prGithub, type: "unknown", number: 1, logger }), /Unsupported item type/);
+});
+
+test("openrouter backend: sends JSON requests, surfaces HTTP errors, and rejects empty content", async () => {
+  const requests = [];
+  const config = makeConfig({ OPENROUTER_API_KEY: "test-openrouter-key" });
+  const okBackend = createOpenRouterBackend({
+    config,
+    fetchImpl: async (url, options) => {
+      requests.push({ url, options });
+      return new Response(JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    },
+  });
+  const content = await okBackend.complete({ model: "openrouter:nvidia/test:free", system: "sys", user: "hello" });
+  assert.equal(content, '{"ok":true}');
+  assert.equal(requests[0].url, "https://openrouter.ai/api/v1/chat/completions");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-openrouter-key");
+  const body = JSON.parse(requests[0].options.body);
+  assert.equal(body.model, "nvidia/test:free");
+  assert.deepEqual(body.messages, [
+    { role: "system", content: "sys" },
+    { role: "user", content: "hello" },
+  ]);
+
+  const rateLimited = createOpenRouterBackend({
+    config,
+    fetchImpl: async () => new Response("rate limit", { status: 429 }),
+  });
+  await assert.rejects(
+    () => rateLimited.complete({ model: "openrouter:nvidia/test:free", user: "hello" }),
+    (err) => err instanceof LLMError && err.status === 429 && err.retryable === true,
+  );
+
+  const networkError = createOpenRouterBackend({
+    config,
+    fetchImpl: async () => {
+      throw new Error("network down");
+    },
+  });
+  await assert.rejects(
+    () => networkError.complete({ model: "openrouter:nvidia/test:free", user: "hello" }),
+    /OpenRouter request failed: network down/,
+  );
+
+  const empty = createOpenRouterBackend({
+    config,
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "   " } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+  });
+  await assert.rejects(
+    () => empty.complete({ model: "openrouter:nvidia/test:free", user: "hello" }),
+    /missing message content/,
+  );
 });
 
 test("process: runCommand passes input, captures output, times out, and validates binaries/arguments", async () => {
