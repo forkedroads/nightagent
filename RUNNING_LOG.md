@@ -46,6 +46,7 @@
 - Added `scripts/pull-the-plug-drill.mjs`: spawns the Omega workflow, kills it with `SIGKILL` during the fix step, then resumes from the saved checkpoint; covered by unit test “resumes from the saved checkpoint without repeating completed steps”.
 - Fixed `solveIssue` to return the working tree to the base branch after pushing the Draft PR (previously the workflow commit landed on the `nightshift/issue-*` branch).
 - Switched Tirion model order to `openrouter/nvidia/nemotron-3.5-lightning:free` first (fast tool-calling) with `recursive/flint-v1.1:free` fallback; improved CLI error excerpts to keep the tail of long output; filtered Omega `workflow.model.stream` deltas out of logs.
+- Ran a live local headless Tirion session (`TIRION_BUILD_PROVIDER_PROFILE=openrouter`, `--build-base-model nvidia/nemotron-3.5-lightning:free`): Tirion created `tests/errors.test.mjs` (4 tests for `classifyCliError` / excerpt behavior) in 94s; output saved to `runs/tirion-build.log`. `npm test` → 55/55 passing.
 
 ### 2026-12-21 — Issue workflow switched to Tirion (Night Shift mode provider)
 - `issue-fix-video.yml` now installs the Tirion CLI, runs `tirion auth set openrouter`, and sets `AGENT_PROVIDER: tirion` (previously OpenCode) while keeping the same event triggers (`explain` label, `/explain-video`, `mirror-issue` dispatch).
