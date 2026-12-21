@@ -165,7 +165,7 @@ gh issue create --repo forkedroads/flask --label explain \
 - Open issue #4 or #2: show the explain/fix comment, Draft PR link, and inline video.
 
 ### 0:25–1:05 — Same 5-step pipeline, two modes
-- Show `.github/workflows/pr-review-video.yml` (`AGENT_PROVIDER=opencode`, `LLM_BACKEND=openrouter`) and `night-shift-cron.yml` (`AGENT_PROVIDER=tirion`).
+- Show `.github/workflows/pr-review-video.yml` (`AGENT_PROVIDER=opencode`, `LLM_BACKEND=openrouter`), `issue-fix-video.yml` (`AGENT_PROVIDER=tirion`, `LLM_BACKEND=openrouter`) and `night-shift-cron.yml` (`AGENT_PROVIDER=tirion`).
 - Point at `nightshift.config.json` (provider + model hierarchies + pacing) and `src/llm/` seam (Omega CLI vs direct OpenRouter HTTP).
 - Show the day page's clear outcome separation: fix attempted (Draft PR) vs escalated to human — no fix attempted.
 

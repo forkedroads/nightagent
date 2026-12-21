@@ -40,16 +40,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install FFmpeg, pytest, OpenCode CLI & Omega CLI
+      - name: Install FFmpeg, pytest, Omega & Tirion
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install -e . pytest asgiref
           npm ci || npm install
-          npm install -g @opencode/cli @future-agi/omega
+          npm install -g @future-agi/omega
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Tirion OpenRouter credentials
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          printf '%s' "$OPENROUTER_API_KEY" | tirion auth set openrouter --json > /dev/null
 
       - name: Run Unified 5-Step Pipeline (Issue Explain/Fix + Draft PR + MP4)
         env:
-          AGENT_PROVIDER: opencode
+          AGENT_PROVIDER: tirion
           LLM_BACKEND: openrouter
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_REPO: ${{ github.repository }}

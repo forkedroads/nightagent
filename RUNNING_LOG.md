@@ -17,7 +17,7 @@
 - **Project docs:** https://forkedroads.github.io/nightagent/ and https://forkedroads.github.io/nightagent/nightshift-e2e.html
 - **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; day pages split into Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused — No Fix Attempted / Night Shift / Project Changes / Morning Report snapshot; videos inlined from `video-previews` release at build time as `video/mp4`)
 - **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
-- **Coding agent in workflows:** OpenCode v2 (`@opencode/cli`, `--standalone --auto`) with OpenRouter free models; Tirion configured for Night Shift mode
+- **Coding agent in workflows:** PR review uses OpenCode v2 (`@opencode/cli`, `--standalone --auto`); issue explain/fix (`issue-fix-video.yml`) and Night Shift (`night-shift-cron.yml`) use Tirion (`AGENT_PROVIDER=tirion`, Night Shift mode provider)
 - **Verified demo flows:**
   - PR review + video: PR #1 green checks (`pr-review-video` pass, SonarCloud pass, merge state CLEAN) — https://github.com/forkedroads/flask/pull/1
   - Issue auto-fixes → Draft PRs: issue #4 → Draft PR #5 (`src/flask/config.py` + regression test), issue #2 → Draft PR #6 (Cloudflare docs link), issue #3 → Draft PR #7 (docstring cleanup) — tests passed, Sonar gate OK
@@ -36,6 +36,11 @@
 ---
 
 ## Log
+
+### 2026-12-21 — Issue workflow switched to Tirion (Night Shift mode provider)
+- `issue-fix-video.yml` now installs the Tirion CLI, runs `tirion auth set openrouter`, and sets `AGENT_PROVIDER: tirion` (previously OpenCode) while keeping the same event triggers (`explain` label, `/explain-video`, `mirror-issue` dispatch).
+- PR review (`pr-review-video.yml`) remains on OpenCode; scheduled `night-shift-cron.yml` remains on Tirion.
+- Docs updated: `README.md`, `DEMO_GUIDE.md`, this log. Synced to `forkedroads/flask`; `npm test` → 41/41 passing.
 
 ### 2026-12-21 — Automatic daily morning briefing (01:00 UTC, through Dec 28)
 - Added a daily `0 1 * * *` UTC schedule to `.github/workflows/night-shift-cron.yml`; on that trigger the normal 45-min tick is skipped and `node src/shift.mjs morning-briefing` runs for the previous UTC day.

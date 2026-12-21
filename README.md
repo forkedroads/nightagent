@@ -42,7 +42,7 @@ Upstream `pallets/flask` has very few open items, so the fork includes a curated
 - **`mirror-queue.json`** — ordered queue of 8 real upstream closed PRs whose diffs apply cleanly to fork `main` and do not touch `.github/workflows/*` (the built-in `GITHUB_TOKEN` cannot push workflow-file changes), plus 18 synthetic Flask demo issues covering docs fixes, small bugs, escalations (`escalate_human`), out-of-scope requests (`wontfix_out_of_scope`) and slop (`quarantine_slop`). Ends `2026-12-28` (UTC date guard).
 - **`scripts/mirror_next.mjs`** — picks the next unmirrored item of the requested kind (dedupe by hidden marker `<!-- nightshift-mirror: <id> -->` and branch `demo-pr-<N>`). For PRs it fetches the upstream PR diff via API, checks out `demo-pr-<N>` from `origin/main`, applies the diff (rejecting workflow-file changes), commits, pushes, and opens the PR via API — so the built-in token can mirror PRs without needing workflow-write permission. For issues it creates the issue with label `explain`. It then dispatches `repository_dispatch` (`mirror-pr` / `mirror-issue`) so pipeline workflows run even though the item was created with `GITHUB_TOKEN`.
 - **`.github/workflows/mirror-drip.yml`** — runs `0 6,12,18 * * *` UTC (06:00 → 1 PR, 12:00 → 1 issue, 18:00 → 1 issue; stops after `2026-12-28`) and exposes **Run workflow** (`kind: auto|pr|issue`, `count`) for on-demand demo injection.
-- **Label coordination:** `issue-fix-video.yml` stays triggered by label `explain` (and `/explain-video`); Night Shift cron now scans `shift.scanLabels = ["nightshift"]` so it no longer double-processes mirrored issues. Add label `nightshift` manually to route an issue through Night Shift instead.
+- **Label coordination:** `issue-fix-video.yml` stays triggered by label `explain` (and `/explain-video`) and uses the Tirion coding agent (`AGENT_PROVIDER=tirion`, Night Shift mode provider); Night Shift cron scans `shift.scanLabels = ["nightshift"]` so it does not double-process mirrored issues. Add label `nightshift` manually to route an issue through the scheduled Night Shift loop instead.
 - `pr-review-video.yml` and `issue-fix-video.yml` accept `repository_dispatch` events `mirror-pr` / `mirror-issue` with `client_payload.number`.
 
 ---
@@ -97,7 +97,7 @@ Workflow env stays minimal: `AGENT_PROVIDER`, `LLM_BACKEND`, secrets, `TARGET_RE
 ```text
 ├── .github/workflows/
 │   ├── pr-review-video.yml      # PR review + video (opencode)
-│   ├── issue-fix-video.yml      # Issue explain/fix + Draft PR + video (opencode)
+│   ├── issue-fix-video.yml      # Issue explain/fix + Draft PR + video (tirion)
 │   ├── night-shift-cron.yml     # 45-min Night Shift tick (tirion)
 │   ├── mirror-drip.yml          # Scheduled/on-demand mirror queue (Dec 20-28)
 │   └── pages.yml                # Build + deploy daily activity site
