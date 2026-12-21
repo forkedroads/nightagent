@@ -152,7 +152,7 @@ Workflow env stays minimal: `AGENT_PROVIDER`, `LLM_BACKEND`, secrets, `TARGET_RE
 ## Quick start
 
 1. Complete [`PREREQUISITES.md`](PREREQUISITES.md) (fork `pallets/flask`, OpenRouter key, SonarQube Cloud project, local tooling, secrets). Also enable on the fork: **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**, and set **Pages → Build and deployment → Source = GitHub Actions**.
-2. `npm install` and `npm test` (51 tests); `npm run test:coverage` writes `coverage/lcov.info` for SonarQube.
+2. `npm install` and `npm test` (56 tests); `npm run test:coverage` writes `coverage/lcov.info` for SonarQube.
 3. Local config: copy `.env.example` → `.env` and fill `TARGET_REPO`, `GITHUB_TOKEN`, `OPENROUTER_API_KEY`, `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`.
 4. Run locally:
    ```bash

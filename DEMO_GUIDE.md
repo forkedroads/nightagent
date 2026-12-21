@@ -38,7 +38,7 @@ You do **not** need any secrets or local setup to review the submission — ever
 
 1. **Inspect the implementation** in `forkedroads/flask`:
    - `src/shift.mjs` (5-step orchestrator), `src/triage.mjs`, `src/llm/`, `src/providers/`, `src/gatekeeper.mjs`, `src/video/hyperframes.mjs`, `src/publishers/github.mjs`, `src/activity.mjs`, `src/site/`
-   - `src/omega/night-shift-team.mjs` (Omega agent team: triage → fixer/Tirion → verifier/SonarQube → reporter), `nightshift.config.json`, `contracts/schemas.mjs`, `mirror-queue.json`, `.github/workflows/*.yml`, `tests/` (55 tests)
+   - `src/omega/night-shift-team.mjs` (Omega agent team: triage → fixer/Tirion → verifier/SonarQube → reporter), `nightshift.config.json`, `contracts/schemas.mjs`, `mirror-queue.json`, `.github/workflows/*.yml`, `tests/` (56 tests)
 2. **Review the live artifacts:**
    - **PR review:** open https://github.com/forkedroads/flask/pull/1 → bot comment (verdict/risk/gate/findings), inline video link, green `pr-review-video` + SonarCloud checks.
    - **Issue auto-fix:** open issue #4 → comment with problem/root cause/solution/test output/Draft PR #5 + video; also #2 → #6, #3 → #7, #9 → #10. Confirm Draft PR diffs are clean and never merged.
