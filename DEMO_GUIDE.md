@@ -76,6 +76,8 @@ You do **not** need any secrets or local setup to review the submission — ever
 | Asset | Link |
 | --- | --- |
 | **Daily activity site** | https://forkedroads.github.io/flask/ |
+| **Landing page (architecture overview)** | https://forkedroads.github.io/flask/landing.html |
+| **End-to-end walkthrough** | https://forkedroads.github.io/flask/nightshift-e2e.html |
 | Fork | https://github.com/forkedroads/flask |
 | PR review (green checks, comment + video) | https://github.com/forkedroads/flask/pull/1 |
 | Issue auto-fix → Draft PR #5 | https://github.com/forkedroads/flask/issues/4 → https://github.com/forkedroads/flask/pull/5 |

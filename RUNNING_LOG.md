@@ -34,6 +34,12 @@
 
 ## Log
 
+### 2026-12-21 — Static docs published on GitHub Pages
+- Private repo `forkedroads/nightagent` cannot use GitHub Pages on the current plan (`422 Your current plan does not support GitHub Pages for this repository`), so static docs are published alongside the daily site on the public fork Pages.
+- `src/site/build.mjs` now copies `nightshift-docs/index.html` → `_site/landing.html` and `nightshift-docs/nightshift-e2e.html` → `_site/nightshift-e2e.html` (falls back to `docs/` locally), and the site nav links to both.
+- Live URLs: https://forkedroads.github.io/flask/landing.html and https://forkedroads.github.io/flask/nightshift-e2e.html.
+- `pages.yml` triggers on `nightshift-docs/**` and `docs/**`; fork stores copies under `nightshift-docs/`.
+
 ### 2026-12-21 — Landing page added (dark architecture tear-sheet)
 - Added `docs/index.html` in the NightShift repo, modeled on the ToyDrive Dispatch landing page with a dark theme: answer-first hero + metrics, inline orthogonal architecture SVG (Inputs/Mirror Drip → GitHub Actions → 5-Step Pipeline → Services/Outputs → Daily Site), 3 operational loops, 5-step pipeline table, safety/honesty boundaries table, reviewer shortcut and source links.
 - Linked it from `README.md`.

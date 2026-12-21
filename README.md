@@ -10,8 +10,8 @@ Switch between **GitHub Actions mode** (`AGENT_PROVIDER=opencode`, instant event
 Every run also feeds a **daily activity website** published with GitHub Pages, with inline playable videos and a day-by-day archive.
 
 - **Live daily site:** https://forkedroads.github.io/flask/
-- **Landing page (architecture overview):** [`docs/index.html`](docs/index.html)
-- **Visual end-to-end walkthrough:** [`docs/nightshift-e2e.html`](docs/nightshift-e2e.html)
+- **Landing page (architecture overview):** https://forkedroads.github.io/flask/landing.html (source: [`docs/index.html`](docs/index.html))
+- **Visual end-to-end walkthrough:** https://forkedroads.github.io/flask/nightshift-e2e.html (source: [`docs/nightshift-e2e.html`](docs/nightshift-e2e.html))
 - **Chronological change log:** [`RUNNING_LOG.md`](RUNNING_LOG.md)
 
 ---
