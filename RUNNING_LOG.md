@@ -29,7 +29,7 @@
 - **Documentation:** `README.md`, `docs/nightshift-e2e.html`, `PREREQUISITES.md`, `DEMO_GUIDE.md`, `SPEC.md`, and this log
 - **Known caveats:**
   - Fork's Night Shift cron runs every 45 min and commits `checkpoints/ runs/ reports/` to fork `main` (pull/rebase before pushing; disable during clean demo prep if desired)
-  - Night Shift with Tirion auto-fix has not been exercised through a full live issue auto-fix (CLI invocation/result parsing verified)
+  - Night Shift with Tirion auto-fix is now exercised live: issue #12 → Draft PR #13 via the Omega team (triage → Tirion fix → SonarQube gate OK → publish comment/video/activity) on 2026-12-21
   - SonarQube `main` project status API previously returned `NONE` while PR gate status returns `OK`/`ERROR` correctly; gatekeeper treats `NONE` as `skipped_no_analysis`
   - OpenRouter free daily quota can be exhausted by retries; workflows use lean/direct requests with working fallback chains
   - Morning reports on the site are historical shift snapshots; later issue/PR runs can supersede outcomes shown there (e.g. #2 was escalated in an early shift snapshot, then later fixed via Draft PR #6). Current outcomes are always in the activity sections above the snapshot.
@@ -37,6 +37,11 @@
 ---
 
 ## Log
+
+### 2026-12-21 — Live Omega Night Shift run: issue #12 → Draft PR #13; logs copied to project repo
+- Manual Night Shift tick (`workflow_dispatch` on `forkedroads/flask`, run `50874069677`) ran the Omega team on issue #12: `triage-agent` → proceed; `fixer-agent` → Tirion opened Draft PR #13 (`docs/config.rst`, tests passed, risk low); `verifier-agent` → SonarQube gate `passed` (`OK`); `reporter-agent` → comment + `issue-12-fix-overview.mp4` + activity entry recorded on `2026-12-21`.
+- Fixed `process.mjs` allowlist to include the local `hyperframes` binary (first live run created Draft PR #13 and passed the gate, but video publish failed with `Command binary 'hyperframes' is not allowed`); fixed `solveIssue` to check out the base branch after pushing so workflow commits land on `main`; fixed boolean `--drill`/`--resume` CLI parsing; added integer `issueNumber` validation in Omega tools.
+- Copied live logs into this repo for hackathon evidence: `runs/night-shift.log` (span 2026-12-20T01:26Z → 2026-12-21T18:55Z, >41h), `runs/omega-night-shift.log`, `runs/omega-night-shift-events.jsonl`; local legacy drill log kept as `runs/local-drill-2026-12-20.log`. Removed stale `checkpoints/omega-issue-NaN.json` on fork.
 
 ### 2026-12-21 — Hackathon compliance: Omega agent team, Tirion, SonarQube project, license, drill
 - Added `LICENSE` (MIT) and `HACKATHON.md` (rules mapping, run instructions, 3-minute demo storyboard); README now has a hackathon section and 51-test quick start.

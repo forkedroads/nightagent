@@ -1,19 +1,78 @@
-[2026-12-20T02:24:14.782Z] [INFO] Step 1: collecting context...
-[2026-12-20T02:24:16.086Z] [INFO] Step 2: triaging item...
-[2026-12-20T02:24:33.120Z] [WARN] PAUSE_FOR_DRILL=1: paused after Step 2 checkpoint. Resume with: node src/shift.mjs resume <run-id>
-[2026-12-20T02:24:38.077Z] [INFO] [SKIP] collect
-[2026-12-20T02:24:38.117Z] [INFO] [SKIP] triage
-[2026-12-20T02:24:38.117Z] [INFO] Step 3: running coding agent provider 'opencode'...
-[2026-12-20T02:25:54.659Z] [INFO] Step 4: checking quality gate...
-[2026-12-20T02:25:55.038Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
-[2026-12-20T02:26:11.975Z] [INFO] Updating existing comment 7878250908 on #1.
-[2026-12-20T02:26:12.540Z] [INFO] Run 'drill' finished with status 'completed'.
-[2026-12-20T02:26:19.556Z] [INFO] Starting new Night Shift window 'shift-2026-12-20T02'.
-[2026-12-20T02:26:20.131Z] [INFO] Night shift selected issue #2: [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?
-[2026-12-20T02:26:20.131Z] [INFO] Step 1: collecting context...
-[2026-12-20T02:26:21.283Z] [INFO] Step 2: triaging item...
-[2026-12-20T02:26:32.824Z] [INFO] Triage decision 'escalate_human': skipping Steps 3-4 and jumping to publish.
-[2026-12-20T02:26:32.825Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
-[2026-12-20T02:26:47.287Z] [INFO] Updating existing comment 7878367036 on #2.
-[2026-12-20T02:26:47.817Z] [INFO] Run 'nightshift-issue-2-shift-2026-12-20T02' finished with status 'completed'.
-[2026-12-20T02:26:47.818Z] [INFO] Processed issue #2: status=completed
+[2026-12-20T01:26:03.725Z] [INFO] Starting new Night Shift window 'shift-2026-12-20T01'.
+[2026-12-20T01:26:04.185Z] [INFO] Night shift scan found no unprocessed labeled issues.
+[2026-12-20T07:05:19.543Z] [INFO] Night shift selected issue #2: [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?
+[2026-12-20T07:05:19.544Z] [INFO] Step 1: collecting context...
+[2026-12-20T07:05:20.675Z] [INFO] Step 2: triaging item...
+[2026-12-20T07:05:39.686Z] [INFO] Triage decision 'escalate_human': skipping Steps 3-4 and jumping to publish.
+[2026-12-20T07:05:39.686Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-20T07:06:10.035Z] [INFO] Updating existing comment 7878367036 on #2.
+[2026-12-20T07:06:10.643Z] [INFO] Run 'nightshift-issue-2-shift-2026-12-20T01' finished with status 'completed'.
+[2026-12-20T07:06:10.643Z] [INFO] Processed issue #2: status=completed
+[2026-12-20T13:47:14.987Z] [INFO] Starting new Night Shift window 'shift-2026-12-20T13'.
+[2026-12-20T13:47:15.519Z] [INFO] Night shift selected issue #2: [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?
+[2026-12-20T13:47:15.520Z] [INFO] Step 1: collecting context...
+[2026-12-20T13:47:16.596Z] [INFO] Step 2: triaging item...
+[2026-12-20T13:47:36.120Z] [INFO] Triage decision 'escalate_human': skipping Steps 3-4 and jumping to publish.
+[2026-12-20T13:47:36.121Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-20T13:48:04.784Z] [INFO] Updating existing comment 7878367036 on #2.
+[2026-12-20T13:48:05.356Z] [INFO] Run 'nightshift-issue-2-shift-2026-12-20T13' finished with status 'completed'.
+[2026-12-20T13:48:05.356Z] [INFO] Processed issue #2: status=completed
+[2026-12-21T06:37:43.037Z] [INFO] Starting new Night Shift window 'shift-2026-12-21T06'.
+[2026-12-21T06:37:43.419Z] [INFO] Night shift scan found no unprocessed labeled issues.
+[2026-12-21T16:12:47.982Z] [INFO] Starting new Night Shift window 'shift-2026-12-21T16'.
+[2026-12-21T16:12:48.272Z] [INFO] Night shift scan found no unprocessed labeled issues.
+[2026-12-21T18:47:05.830Z] [INFO] [OMEGA] workflow started run=workflow_run_706b9a0f-34a9-4c6b-b1f1-f05b332528b8
+[2026-12-21T18:47:05.833Z] [INFO] [OMEGA] step input succeeded
+[2026-12-21T18:47:05.834Z] [INFO] [OMEGA] checkpoint superstep=0 completed=[input] next=[scan]
+[2026-12-21T18:47:06.258Z] [INFO] Night shift selected issue #12: Add nested-key example to Config.from_prefixed_env docs
+[2026-12-21T18:47:06.259Z] [INFO] [OMEGA] step scan succeeded
+[2026-12-21T18:47:06.259Z] [INFO] [OMEGA] checkpoint superstep=1 completed=[input,scan] next=[collect]
+[2026-12-21T18:47:06.260Z] [INFO] Step 1: collecting context...
+[2026-12-21T18:47:07.421Z] [INFO] [OMEGA] step collect succeeded
+[2026-12-21T18:47:07.425Z] [INFO] [OMEGA] checkpoint superstep=2 completed=[input,scan,collect] next=[triage]
+[2026-12-21T18:47:08.568Z] [INFO] Step 2: triaging item...
+[2026-12-21T18:48:35.867Z] [INFO] [OMEGA] step triage succeeded
+[2026-12-21T18:48:35.868Z] [INFO] [OMEGA] checkpoint superstep=3 completed=[input,scan,collect,triage] next=[route]
+[2026-12-21T18:48:35.869Z] [INFO] [OMEGA] step route succeeded
+[2026-12-21T18:48:35.870Z] [INFO] [OMEGA] checkpoint superstep=4 completed=[input,scan,collect,triage,route] next=[fix]
+[2026-12-21T18:48:37.168Z] [INFO] Step 3: running coding agent provider 'tirion'...
+[2026-12-21T18:50:14.473Z] [INFO] [OMEGA] step fix succeeded
+[2026-12-21T18:50:14.475Z] [INFO] [OMEGA] checkpoint superstep=5 completed=[input,scan,collect,triage,route,fix] next=[verify]
+[2026-12-21T18:50:50.357Z] [INFO] [OMEGA] step verify succeeded
+[2026-12-21T18:50:50.358Z] [INFO] [OMEGA] checkpoint superstep=6 completed=[input,scan,collect,triage,route,fix,verify] next=[report]
+[2026-12-21T18:50:52.374Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-21T18:50:55.240Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-21T18:50:58.433Z] [INFO] Step 1: collecting context...
+[2026-12-21T18:51:15.611Z] [INFO] [OMEGA] step report succeeded
+[2026-12-21T18:51:15.612Z] [INFO] [OMEGA] checkpoint superstep=7 completed=[input,scan,collect,triage,route,fix,verify,report] next=[final]
+[2026-12-21T18:51:15.613Z] [INFO] [OMEGA] step final succeeded
+[2026-12-21T18:51:15.614Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:51:15.616Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:51:15.616Z] [INFO] [OMEGA] finished run=workflow_run_706b9a0f-34a9-4c6b-b1f1-f05b332528b8
+[2026-12-21T18:51:15.616Z] [INFO] Omega Night Shift workflow finished successfully (tick).
+[2026-12-21T18:54:39.577Z] [INFO] [OMEGA] workflow started run=workflow_run_3a972582-6795-4d1b-ae30-af5ef26f926e
+[2026-12-21T18:54:39.580Z] [INFO] [OMEGA] step input succeeded
+[2026-12-21T18:54:39.582Z] [INFO] [OMEGA] checkpoint superstep=0 completed=[input] next=[scan]
+[2026-12-21T18:54:40.150Z] [INFO] Night shift selected issue #12: Add nested-key example to Config.from_prefixed_env docs
+[2026-12-21T18:54:40.151Z] [INFO] [OMEGA] step scan succeeded
+[2026-12-21T18:54:40.152Z] [INFO] [OMEGA] checkpoint superstep=1 completed=[input,scan] next=[collect]
+[2026-12-21T18:54:40.154Z] [INFO] [OMEGA] step collect succeeded
+[2026-12-21T18:54:40.155Z] [INFO] [OMEGA] checkpoint superstep=2 completed=[input,scan,collect] next=[triage]
+[2026-12-21T18:54:42.562Z] [INFO] [OMEGA] step triage succeeded
+[2026-12-21T18:54:42.562Z] [INFO] [OMEGA] checkpoint superstep=3 completed=[input,scan,collect,triage] next=[route]
+[2026-12-21T18:54:42.563Z] [INFO] [OMEGA] step route succeeded
+[2026-12-21T18:54:42.564Z] [INFO] [OMEGA] checkpoint superstep=4 completed=[input,scan,collect,triage,route] next=[fix]
+[2026-12-21T18:54:46.925Z] [INFO] [OMEGA] step fix succeeded
+[2026-12-21T18:54:46.926Z] [INFO] [OMEGA] checkpoint superstep=5 completed=[input,scan,collect,triage,route,fix] next=[verify]
+[2026-12-21T18:54:51.254Z] [INFO] [OMEGA] step verify succeeded
+[2026-12-21T18:54:51.255Z] [INFO] [OMEGA] checkpoint superstep=6 completed=[input,scan,collect,triage,route,fix,verify] next=[report]
+[2026-12-21T18:54:57.673Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-21T18:55:34.161Z] [INFO] Creating new comment on #12.
+[2026-12-21T18:55:36.136Z] [INFO] Recorded activity 'issue-12' for 2026-12-21 (synced to forkedroads/flask main).
+[2026-12-21T18:55:39.325Z] [INFO] [OMEGA] step report succeeded
+[2026-12-21T18:55:39.326Z] [INFO] [OMEGA] checkpoint superstep=7 completed=[input,scan,collect,triage,route,fix,verify,report] next=[final]
+[2026-12-21T18:55:39.326Z] [INFO] [OMEGA] step final succeeded
+[2026-12-21T18:55:39.327Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:55:39.328Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:55:39.329Z] [INFO] [OMEGA] finished run=workflow_run_3a972582-6795-4d1b-ae30-af5ef26f926e
+[2026-12-21T18:55:39.329Z] [INFO] Omega Night Shift workflow finished successfully (tick).

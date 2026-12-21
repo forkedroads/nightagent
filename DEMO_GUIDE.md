@@ -38,7 +38,7 @@ You do **not** need any secrets or local setup to review the submission — ever
 
 1. **Inspect the implementation** in `forkedroads/flask`:
    - `src/shift.mjs` (5-step orchestrator), `src/triage.mjs`, `src/llm/`, `src/providers/`, `src/gatekeeper.mjs`, `src/video/hyperframes.mjs`, `src/publishers/github.mjs`, `src/activity.mjs`, `src/site/`
-   - `nightshift.config.json`, `contracts/schemas.mjs`, `mirror-queue.json`, `.github/workflows/*.yml`, `tests/` (38 tests)
+   - `src/omega/night-shift-team.mjs` (Omega agent team: triage → fixer/Tirion → verifier/SonarQube → reporter), `nightshift.config.json`, `contracts/schemas.mjs`, `mirror-queue.json`, `.github/workflows/*.yml`, `tests/` (55 tests)
 2. **Review the live artifacts:**
    - **PR review:** open https://github.com/forkedroads/flask/pull/1 → bot comment (verdict/risk/gate/findings), inline video link, green `pr-review-video` + SonarCloud checks.
    - **Issue auto-fix:** open issue #4 → comment with problem/root cause/solution/test output/Draft PR #5 + video; also #2 → #6, #3 → #7, #9 → #10. Confirm Draft PR diffs are clean and never merged.
@@ -165,20 +165,22 @@ gh issue create --repo forkedroads/flask --label explain \
 - Open issue #4 or #2: show the explain/fix comment, Draft PR link, and inline video.
 
 ### 0:25–1:05 — Same 5-step pipeline, two modes
-- Show `.github/workflows/pr-review-video.yml` (`AGENT_PROVIDER=opencode`, `LLM_BACKEND=openrouter`), `issue-fix-video.yml` (`AGENT_PROVIDER=tirion`, `LLM_BACKEND=openrouter`) and `night-shift-cron.yml` (`AGENT_PROVIDER=tirion`).
-- Point at `nightshift.config.json` (provider + model hierarchies + pacing) and `src/llm/` seam (Omega CLI vs direct OpenRouter HTTP).
+- Show `.github/workflows/pr-review-video.yml` (`AGENT_PROVIDER=opencode`, `LLM_BACKEND=openrouter`), `issue-fix-video.yml` (`omega-issue` → Omega team + Tirion) and `night-shift-cron.yml` (`omega-night-shift --tick` → Omega team + Tirion; `morning-briefing` at 01:00 UTC).
+- Point at `src/omega/night-shift-team.mjs` (`defineWorkflow` + `AgentWorkflowRunner` + `OmegaRuntime`, agents `triage-agent`, `fixer-agent`, `verifier-agent`, `reporter-agent`), `nightshift.config.json` (Tirion model order + pacing), and `runs/omega-night-shift.log`.
 - Show the day page's clear outcome separation: fix attempted (Draft PR) vs escalated to human — no fix attempted.
 
 ### 1:05–2:00 — Pull-the-plug crash recovery (local)
 ```bash
+node --env-file=.env scripts/pull-the-plug-drill.mjs --number <N>
+# starts the Omega workflow, kills it with SIGKILL during fix,
+# then resumes in a fresh process from checkpoints/omega-drill-checkpoint.json
+```
+Zoom into the `killed during fix; saved checkpoint ... completed=[input, scan, collect, triage, route]` line and the resume log: completed steps are not repeated. Legacy pipeline drill remains available:
+```bash
 PAUSE_FOR_DRILL=1 LLM_BACKEND=openrouter node --env-file=.env \
   src/shift.mjs run-once --type pr --number 1 --run-id drill
-# stops after Step 2: checkpoints/drill.json status = paused_after_triage
-
 node --env-file=.env src/shift.mjs resume drill
-# logs: [SKIP] collect, [SKIP] triage → runs Steps 3–5 → status completed
 ```
-Zoom into `[SKIP] collect` / `[SKIP] triage` in `runs/night-shift.log` and `checkpoints/drill.json` to show no repeated LLM calls.
 
 ### 2:00–2:45 — Unattended Night Shift + honest morning report
 - Show `runs/night-shift.log` (timestamped ticks), `checkpoints/night-shift-state.json` (1 item/tick, fixes-only budget), and `reports/morning-report-2026-12-20.md` with separate **Pull Requests** and **Issues** sections and explicit outcomes.

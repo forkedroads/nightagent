@@ -183,7 +183,7 @@ Workflow env stays minimal: `AGENT_PROVIDER`, `LLM_BACKEND`, secrets, `TARGET_RE
 ## Verified live demo state (on `forkedroads/flask`)
 
 - **PR review:** PR #1 — green `pr-review-video` + SonarCloud checks, comment + `pr-1-review.mp4`.
-- **Issue auto-fixes:** issue #4 → Draft PR #5 (`src/flask/config.py` + regression test), issue #2 → Draft PR #6 (Cloudflare docs link), issue #3 → Draft PR #7 (docstring clarification) — tests ✅, Sonar gate ✅.
+- **Issue auto-fixes:** issue #4 → Draft PR #5 (`src/flask/config.py` + regression test), issue #2 → Draft PR #6 (Cloudflare docs link), issue #3 → Draft PR #7 (docstring clarification), issue #9 → Draft PR #10, and **issue #12 → Draft PR #13 via the Omega agent team + Tirion** (triage → fix → SonarQube gate passed → comment + video + activity) — tests ✅, Sonar gate ✅.
 - **Escalation path:** issue #8 (SESSION_COOKIE_SAMESITE policy change) → `escalate_human`, concise triage video, no Draft PR.
 - **Crash drill:** `PAUSE_FOR_DRILL=1` pause after Step 2, `resume drill` skips collect/triage and completes locally.
 - **Night Shift:** scheduled ticks persist state/log to fork `main`; morning report + briefing generated and shown on the site.
