@@ -500,8 +500,8 @@ function parseArgs(argv) {
   const positional = [];
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
-    if (arg === "--tick") {
-      flags.tick = true;
+    if (arg === "--tick" || arg === "--drill" || arg === "--resume" || arg === "--help") {
+      flags[arg.slice(2)] = true;
     } else if (arg.startsWith("--")) {
       const key = arg.slice(2);
       const value = rest[i + 1];
