@@ -53,7 +53,7 @@ You do **not** need any secrets or local setup to review the submission — ever
    - Or trigger **Night Shift Scheduled Tick** with `generate_report=true`.
 5. **Optional local verification (if you clone with your own credentials):**
    ```bash
-   npm install && npm test        # 38 tests
+   npm install && npm test        # 56 tests
    node src/site/build.mjs --out _site
    PAUSE_FOR_DRILL=1 LLM_BACKEND=openrouter node --env-file=.env \
      src/shift.mjs run-once --type pr --number 1 --run-id drill

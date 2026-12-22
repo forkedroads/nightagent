@@ -48,7 +48,7 @@ GitHub Actions (mirror drip / issue label / 45-min cron)
 
 **Live verified run (2026-12-21):** Night Shift cron tick on `forkedroads/flask` selected issue #12 → `triage-agent` decided proceed → `fixer-agent`/Tirion opened Draft PR #13 (tests passed, risk low) → `verifier-agent` checked SonarQube gate (`passed`, `OK`) → `reporter-agent` published the comment + video and recorded activity. Log: [`runs/omega-night-shift.log`](runs/omega-night-shift.log); Draft PR: https://github.com/forkedroads/flask/pull/13
 
-Every superstep writes an Omega checkpoint atomically (`checkpoints/omega-*.json`); every event is logged to `runs/omega-night-shift.log` and `runs/omega-night-shift-events.jsonl`. Stage-level checkpoints (`checkpoints/omega-issue-<N>.json`) also make repeated tool calls idempotent.
+Every superstep writes an Omega checkpoint atomically (`checkpoints/omega-*.json`); every event is logged to `runs/omega-night-shift.log` (raw JSONL events are also written alongside at runtime). Stage-level checkpoints (`checkpoints/omega-issue-<N>.json`) also make repeated tool calls idempotent.
 
 ## Run it
 

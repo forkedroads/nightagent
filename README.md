@@ -42,7 +42,7 @@ Built for the **Night Shift** hackathon (Dec 17–23, 2026): *build AI agents th
 
 Plus:
 
-- **Omega agent team (Night Shift mode):** `src/omega/night-shift-team.mjs` defines a 4-agent Omega workflow (`triage-agent`, `fixer-agent`, `verifier-agent`, `reporter-agent`) on `@future-agi/omega-core`. Tools wrap the existing pipeline stages: `triage_issue`, `solve_issue_with_tirion`, `check_sonar_gate`, `retry_issue_with_tirion`, `publish_result`. Every superstep writes an Omega checkpoint (`checkpoints/omega-*.json`); every event is logged to `runs/omega-night-shift.log` and `runs/omega-night-shift-events.jsonl`. Resume with `node src/shift.mjs omega-resume --checkpoint <file>`; run the pull-the-plug drill with `node scripts/pull-the-plug-drill.mjs --number <N>`.
+- **Omega agent team (Night Shift mode):** `src/omega/night-shift-team.mjs` defines a 4-agent Omega workflow (`triage-agent`, `fixer-agent`, `verifier-agent`, `reporter-agent`) on `@future-agi/omega-core`. Tools wrap the existing pipeline stages: `triage_issue`, `solve_issue_with_tirion`, `check_sonar_gate`, `retry_issue_with_tirion`, `publish_result`. Every superstep writes an Omega checkpoint (`checkpoints/omega-*.json`); every event is logged to `runs/omega-night-shift.log` (raw JSONL events are also written alongside at runtime). Resume with `node src/shift.mjs omega-resume --checkpoint <file>`; run the pull-the-plug drill with `node scripts/pull-the-plug-drill.mjs --number <N>`.
 - **Checkpointing & resume:** `src/checkpoint.mjs` atomic temp+rename JSON; `PAUSE_FOR_DRILL=1` pauses after Step 2; `resume <run-id>` logs `[SKIP] collect` / `[SKIP] triage` (legacy pipeline).
 - **Night Shift:** `night-shift --tick` scans open issues with `shift.scanLabels` (default `explain`), processes **1 item/tick**, fixes-only `MAX_FIXES_PER_SHIFT` budget, persistent `checkpoints/night-shift-state.json`, dated `reports/morning-report-<date>.md` + `morning-briefing-<date>.mp4` (uploaded to release), and a clear PR-vs-Issue / fix-vs-escalation report.
 - **Daily activity site:** `src/activity.mjs` + `src/site/` + `.github/workflows/pages.yml`.
@@ -82,7 +82,7 @@ How it works:
 - `src/activity.mjs` writes/upserts `activity/YYYY-MM-DD.json` (same item re-run same day updates that day's entry; later days keep history). In Actions it syncs to `main` via GitHub Contents API with conflict retry and fires `repository_dispatch` (`activity-updated`).
 - `.github/workflows/pages.yml` builds `_site/` with `node src/site/build.mjs --out _site` and deploys via GitHub Actions Pages on push, `activity-updated`, or manual dispatch.
 - Videos stay in the `video-previews` release in git; the build downloads referenced MP4s into the Pages artifact so they play inline (`video/mp4`) with ffmpeg-generated poster thumbnails — no download step for viewers.
-- Backfilled history: `activity/2026-12-20.json` (PR #1 review, issue fixes #2/#3/#4, night shift summary) and `activity/2026-12-21.json` (issue #8 escalation). `2026-12-19` comes from `RUNNING_LOG.md`.
+- Live activity data lives on the target fork (`forkedroads/flask/activity/`); this project repo keeps source, docs, and the hackathon run logs in `runs/`.
 
 ---
 
@@ -130,12 +130,12 @@ Workflow env stays minimal: `AGENT_PROVIDER`, `LLM_BACKEND`, secrets, `TARGET_RE
 │   ├── reporter.mjs
 │   ├── shift.mjs                # CLI: run-once | night-shift | omega-night-shift | omega-issue | omega-resume | morning-briefing | resume
 │   └── site/ (build.mjs, markdown.mjs)
-├── activity/                    # activity/YYYY-MM-DD.json + index.json
-├── tests/ (pipeline.test.mjs, site.test.mjs, mirror.test.mjs)   # 51 node:test tests
+├── tests/ (pipeline.test.mjs, site.test.mjs, mirror.test.mjs, errors.test.mjs)   # 56 node:test tests
 ├── scripts/ (mirror_pr.sh, mirror_issue.py, mirror_next.mjs, pull-the-plug-drill.mjs)
 ├── mirror-queue.json            # Curated drip queue (8 PRs + 18 issues, ends 2026-12-28)
-├── reports/                     # dated morning reports / local videos
-├── checkpoints/  runs/          # Omega checkpoints + run logs (committed as hackathon evidence)
+├── reports/                     # sample dated morning report (live reports generated on fork)
+├── runs/                        # hackathon evidence: night-shift.log (>41h), omega-night-shift.log, tirion-build.log
+├── checkpoints/                 # runtime checkpoints (gitignored; created by runs)
 ├── docs/nightshift-e2e.html     # Visual end-to-end walkthrough + setup
 ├── HACKATHON.md                 # Hackathon rules checklist + demo storyboard
 ├── LICENSE                      # MIT

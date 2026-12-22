@@ -11,6 +11,8 @@ coverage/
 
 # local runtime artifacts
 *.mp4
+activity/
 checkpoints/*.json
 runs/*.marker
 runs/*.tmp
+runs/omega-night-shift-events.jsonl

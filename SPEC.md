@@ -48,7 +48,7 @@ Whether triggered by **GitHub Actions** (instant event-driven run) or **Omega Ni
 ### Orchestration Modes (`src/shift.mjs`)
 - `node src/shift.mjs run-once --type pr --number <N>` — Single-shot PR Review + Video (called by `.github/workflows/pr-review-video.yml`).
 - `node src/shift.mjs run-once --type issue --number <N>` — Single-shot Issue Fix + Draft PR + Video (called by `.github/workflows/issue-fix-video.yml`).
-- `node src/shift.mjs night-shift` — 6-hour scheduled loop (or single tick `--tick` called every 45 min by `.github/workflows/night-shift-cron.yml`) with persistent atomic checkpoints (`checkpoints/<run-id>.json`), timestamped logs (`runs/night-shift.log`), and Morning Report (`reports/morning-report.md` + `reports/morning-briefing.mp4`).
+- `node src/shift.mjs night-shift` — 6-hour scheduled loop (or single tick `--tick` called every 45 min by `.github/workflows/night-shift-cron.yml`) with persistent atomic checkpoints (`checkpoints/<run-id>.json`), timestamped logs (`runs/night-shift.log`), and Morning Report (`reports/morning-report-<date>.md` + `reports/morning-briefing-<date>.mp4`).
 - `node src/shift.mjs resume <run-id>` — Resumes from `checkpoints/<run-id>.json`, skipping completed steps without repeating LLM calls. Supports `PAUSE_FOR_DRILL=1` after Step 2 for pull-the-plug testing.
 
 ---
