@@ -9,6 +9,7 @@ Switch between **GitHub Actions mode** (`AGENT_PROVIDER=opencode`, instant event
 
 Every run also feeds a **daily activity website** published with GitHub Pages, with inline playable videos and a day-by-day archive.
 
+- **Demo video (2:53):** https://youtu.be/1q7LqKnrIkM
 - **Live daily site (fork):** https://forkedroads.github.io/flask/
 - **Landing page (this repo):** https://forkedroads.github.io/nightagent/ (source: [`docs/index.html`](docs/index.html))
 - **Visual end-to-end walkthrough:** https://forkedroads.github.io/nightagent/nightshift-e2e.html (source: [`docs/nightshift-e2e.html`](docs/nightshift-e2e.html))
@@ -20,6 +21,7 @@ Every run also feeds a **daily activity website** published with GitHub Pages, w
 
 Built for the **Night Shift** hackathon (Dec 17–23, 2026): *build AI agents that work while you sleep*.
 
+- **Demo video (2:53):** https://youtu.be/1q7LqKnrIkM
 - **Built with Tirion** (Sonar's coding agent): every issue fix and Night Shift coding task runs through Tirion (`AGENT_PROVIDER=tirion`; workflows install the Tirion CLI and run `tirion auth set openrouter`).
 - **Runs on Omega** (Future AGI): the issue / Night Shift crew is an Omega agent team in [`src/omega/night-shift-team.mjs`](src/omega/night-shift-team.mjs) — `defineWorkflow` + `AgentWorkflowRunner` + `OmegaRuntime`, with **triage-agent → fixer-agent (Tirion) → verifier-agent (SonarQube) → reporter-agent** and crash-safe checkpoints.
 - **SonarQube Cloud:** https://sonarcloud.io/dashboard?id=forkedroads_nightagent — quality gate **Passed** on `main`, 0 open issues, new-code coverage ≥ 80% (scan workflow: `.github/workflows/sonar.yml`).

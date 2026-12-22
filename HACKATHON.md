@@ -17,7 +17,7 @@ Project: **NightShift Unified** — an overnight team of AI agents that triages 
 | Agents read SonarQube results and act on them | ✅ | `verifier-agent` calls `check_sonar_gate`; on a failed gate it calls `retry_issue_with_tirion` once with the exact failure output, then re-checks the gate. `src/gatekeeper.mjs` polls SonarQube Cloud; honest `aborted_gate_failed` if still red |
 | Unattended run for at least 6 hours, with a log in `runs/` | ✅ | `.github/workflows/night-shift-cron.yml` runs every 45 min (plus 01:00 UTC daily briefing) on the live target fork `forkedroads/flask`, commits `runs/` and `checkpoints/`; [`runs/night-shift.log`](runs/night-shift.log) spans **2026-12-20T01:26Z → 2026-12-21T18:55Z (>41 hours)** during the hackathon, and [`runs/omega-night-shift.log`](runs/omega-night-shift.log) shows the live Omega agent-team run |
 | Pull-the-plug test | ✅ | `node scripts/pull-the-plug-drill.mjs --number <issue>` kills the Omega workflow with `SIGKILL` during the fix step, then resumes in a fresh process from `checkpoints/omega-drill-checkpoint.json`; completed nodes (`scan`, `collect`, `triage`, `route`) are not re-run (also covered by `tests/pipeline.test.mjs` → “resumes from the saved checkpoint without repeating completed steps”) |
-| Demo video ≤ 3 minutes showing Tirion, agents at work, and pull-the-plug test | ⬜ to record | Storyboard and commands below; add the link here and in the submission form |
+| Demo video ≤ 3 minutes showing Tirion, agents at work, and pull-the-plug test | ✅ | https://youtu.be/1q7LqKnrIkM (2:53, Gemini TTS voiceover; storyboard and commands below) |
 | Feedback form on Tirion and Omega | ⬜ to submit | Fill in on the WeMakeDevs project page when submitting |
 | Bonus: best morning report | ✅/⬜ | Automatic 01:00 UTC `morning-briefing` on the daily activity site (honest outcomes, refused/escalated section, $0 cost); see https://forkedroads.github.io/flask/ |
 | Bonus: social posts (X + LinkedIn tagging Sonar, Future AGI, WeMakeDevs) | ⬜ to post | Add links on the submission form |
@@ -73,6 +73,8 @@ GitHub Actions on `forkedroads/flask` runs the same Omega team:
 - `pr-review-video.yml` → PR review + video (OpenCode event-driven pipeline).
 
 ## Demo video storyboard (≤ 3:00)
+
+**Published demo video (2:53):** https://youtu.be/1q7LqKnrIkM
 
 1. **0:00–0:20 — What it does.** Show README/HACKATHON diagram: overnight issue triage, Tirion fix, SonarQube gate, morning report.
 2. **0:20–0:50 — Built with Tirion.** Show Tirion working on the project (terminal or desktop): e.g. `tirion --prompt ... --format result-json` or the recorded Tirion build log `runs/tirion-build.log`; point at `nightshift.config.json` `providers.tirion` and the workflows running `tirion auth set openrouter`.

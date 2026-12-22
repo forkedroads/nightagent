@@ -38,6 +38,10 @@
 
 ## Log
 
+### 2026-12-22 — Demo video published; submission repo cleaned
+- Published 2:53 demo video (Gemini TTS voiceover): https://youtu.be/1q7LqKnrIkM — linked from README, HACKATHON.md, and the landing page.
+- Cleaned `forkedroads/nightagent` to 62 tracked files: removed stale activity backfill, `reports/morning-report.md`, `.gitkeep` duplicates, local drill log, and raw events JSONL; secret scan over tracked files = 0 real hits / 0 pattern hits.
+
 ### 2026-12-21 — Live Omega Night Shift run: issue #12 → Draft PR #13; logs copied to project repo
 - Manual Night Shift tick (`workflow_dispatch` on `forkedroads/flask`, run `50874069677`) ran the Omega team on issue #12: `triage-agent` → proceed; `fixer-agent` → Tirion opened Draft PR #13 (`docs/config.rst`, tests passed, risk low); `verifier-agent` → SonarQube gate `passed` (`OK`); `reporter-agent` → comment + `issue-12-fix-overview.mp4` + activity entry recorded on `2026-12-21`.
 - Fixed `process.mjs` allowlist to include the local `hyperframes` binary (first live run created Draft PR #13 and passed the gate, but video publish failed with `Command binary 'hyperframes' is not allowed`); fixed `solveIssue` to check out the base branch after pushing so workflow commits land on `main`; fixed boolean `--drill`/`--resume` CLI parsing; added integer `issueNumber` validation in Omega tools.
