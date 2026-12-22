@@ -595,10 +595,10 @@
             <li>Separate <strong>Pull Requests</strong>, <strong>Issue Fixes Attempted</strong>, <strong>Issues Escalated or Refused — No Fix Attempted</strong>, and <strong>Night Shift</strong> sections.</li>
             <li>Honest outcomes: gate failures, escalations and refusals stay visible; <strong>Total Cost: $0.00</strong>.</li>
             <li>Built from the day's <code>activity/YYYY-MM-DD.json</code>; uploads <code>morning-briefing-&lt;date&gt;.mp4</code> to the rolling <code>video-previews</code> release.</li>
-            <li>Runs daily through the <strong>2026-12-28</strong> summary (created 2026-12-29 01:00 UTC), then stops automatically.</li>
+            <li>Runs daily at <strong>01:00 UTC</strong> with a <strong>04:00 UTC fallback</strong> if GitHub misses the first run, through the <strong>2026-12-28</strong> summary (created 2026-12-29 01:00 UTC), then stops automatically.</li>
           </ul>
           <div class="callout safe">
-            <strong>Live example:</strong> the <a href="https://forkedroads.github.io/flask/days/2026-12-20.html" target="_blank" rel="noopener">2026-12-20 day page</a> shows the first briefing; the <a href="https://forkedroads.github.io/flask/days/2026-12-21.html" target="_blank" rel="noopener">2026-12-21 day page</a> shows the live issue #12 → Draft PR #13 run. The next automatic briefing (for Dec 21) is generated at <strong>2026-12-22 01:00 UTC</strong>.
+            <strong>Live examples:</strong> the <a href="https://forkedroads.github.io/flask/days/2026-12-20.html" target="_blank" rel="noopener">2026-12-20 day page</a> shows the first briefing; the <a href="https://forkedroads.github.io/flask/days/2026-12-21.html" target="_blank" rel="noopener">2026-12-21 day page</a> now shows the live **Night Shift — 2026-12-21** video briefing + report snapshot alongside issue #12 → Draft PR #13. Next automatic briefing (for Dec 22) runs at <strong>2026-12-23 01:00 UTC</strong>.
           </div>
         </div>
       </div>
@@ -665,7 +665,7 @@
         <div class="run-card amber">
           <p class="eyebrow amber">Cron · daily 01:00 UTC</p>
           <h3>Morning report + video briefing</h3>
-          <p class="run-meta"><strong>Workflow:</strong> <code>night-shift-cron.yml</code> · <code>0 1 * * *</code><br><strong>Runs:</strong> <code>morning-briefing</code> for the previous UTC day<br><strong>Window:</strong> through <code>2026-12-28</code></p>
+          <p class="run-meta"><strong>Workflow:</strong> <code>night-shift-cron.yml</code> · <code>0 1 * * *</code> + <code>0 4 * * *</code> fallback<br><strong>Runs:</strong> <code>morning-briefing</code> for the previous UTC day (or manual <code>generate_briefing</code> dispatch)<br><strong>Window:</strong> through <code>2026-12-28</code></p>
           <p>Builds <code>reports/morning-report-&lt;date&gt;.md</code> and <code>morning-briefing-&lt;date&gt;.mp4</code> from the day's activity, uploads the video, records the Night Shift summary entry, and updates the day page.</p>
         </div>
 
@@ -836,7 +836,7 @@
             <tr>
               <td>Daily video briefing + HTML day pages</td>
               <td><span class="tag ok">MET</span></td>
-              <td><a href="https://forkedroads.github.io/flask/days/2026-12-20.html" target="_blank" rel="noopener">2026-12-20 day page</a> (briefing video + snapshot) · <a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">live site</a> · <code>night-shift-cron.yml</code> <code>0 1 * * *</code></td>
+              <td><a href="https://forkedroads.github.io/flask/days/2026-12-20.html" target="_blank" rel="noopener">2026-12-20 day page</a> and <a href="https://forkedroads.github.io/flask/days/2026-12-21.html" target="_blank" rel="noopener">2026-12-21 day page</a> (briefing video + report snapshot) · <a href="https://forkedroads.github.io/flask/" target="_blank" rel="noopener">live site</a> · <code>night-shift-cron.yml</code> <code>0 1 * * *</code> + <code>0 4 * * *</code> fallback</td>
             </tr>
             <tr>
               <td>Tests</td>
