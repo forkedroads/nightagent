@@ -6,12 +6,22 @@ on:
     - cron: "*/45 * * * *"
     # Daily at 01:00 UTC: generate the morning briefing for the previous UTC day
     - cron: "0 1 * * *"
+    # Fallback at 04:00 UTC if GitHub omitted/delayed the 01:00 run (skips if report already exists)
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       generate_report:
         description: "Generate final Morning Report + briefing MP4 on this tick"
         required: false
         default: "false"
+      generate_briefing:
+        description: "Generate the daily morning briefing on this manual run (skips tick)"
+        required: false
+        default: "false"
+      briefing_date:
+        description: "UTC date for manual briefing (YYYY-MM-DD; default previous UTC day)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -56,7 +66,9 @@ jobs:
           printf '%s' "$OPENROUTER_API_KEY" | tirion auth set openrouter --json > /dev/null
 
       - name: Run Single Night Shift Tick (Persists checkpoints/ & runs/)
-        if: github.event_name != 'schedule' || github.event.schedule != '0 1 * * *'
+        if: >
+          (github.event_name != 'schedule' || (github.event.schedule != '0 1 * * *' && github.event.schedule != '0 4 * * *')) &&
+          (github.event_name != 'workflow_dispatch' || github.event.inputs.generate_briefing != 'true')
         env:
           AGENT_PROVIDER: tirion
           LLM_BACKEND: openrouter
@@ -71,8 +83,10 @@ jobs:
         run: |
           node src/shift.mjs omega-night-shift --tick
 
-      - name: Generate daily morning briefing for previous day (01:00 UTC)
-        if: github.event_name == 'schedule' && github.event.schedule == '0 1 * * *'
+      - name: Generate daily morning briefing (01:00 UTC, 04:00 fallback, or manual)
+        if: >
+          (github.event_name == 'schedule' && (github.event.schedule == '0 1 * * *' || github.event.schedule == '0 4 * * *')) ||
+          (github.event_name == 'workflow_dispatch' && github.event.inputs.generate_briefing == 'true')
         env:
           AGENT_PROVIDER: tirion
           LLM_BACKEND: openrouter
@@ -83,8 +97,15 @@ jobs:
           SONAR_ORG: ${{ secrets.SONAR_ORG }}
           SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
           BRIEFING_END_DATE: "2026-12-28"
+          BRIEFING_DATE: ${{ github.event.inputs.briefing_date || '' }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          node src/shift.mjs morning-briefing
+          DAY="${BRIEFING_DATE:-$(date -u -d 'yesterday' +%F)}"
+          if [ "$EVENT_NAME" = "schedule" ] && [ -f "reports/morning-report-$DAY.md" ]; then
+            echo "Morning briefing for $DAY already exists; skipping scheduled run."
+          else
+            node src/shift.mjs morning-briefing --date "$DAY"
+          fi
 
       - name: Commit updated checkpoints, runs/night-shift.log & reports
         if: always()
