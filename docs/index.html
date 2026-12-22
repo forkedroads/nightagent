@@ -68,6 +68,29 @@
       border-bottom: 2px solid var(--accent);
     }
 
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+
+    .top-github {
+      display: inline-block;
+      padding: 5px 10px;
+      border: 1px solid var(--accent);
+      background: #0C2A4D;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .top-github:hover { background: var(--accent); color: #070B16; }
+
     .kicker {
       margin: 0 0 10px;
       font-family: 'IBM Plex Mono', monospace;
@@ -528,6 +551,10 @@
 <body>
   <main>
     <header class="hero">
+      <div class="top-bar">
+        <span>Open source · MIT license</span>
+        <a class="top-github" href="https://github.com/forkedroads/nightagent" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
       <p class="kicker">WeMakeDevs Night Shift Hackathon · Built with Tirion · Runs on Omega</p>
       <h1>AI agents that work while you sleep — and wake you up with a <em>video morning briefing</em></h1>
       <p class="deck">
